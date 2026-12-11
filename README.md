@@ -1,2 +1,52 @@
-# lantern-ios
-Lantern — native SwiftUI iOS RSS reader
+# Lantern
+
+Lantern is a native iPhone RSS reader. This repository is the first iOS version: a small, on-device app. You subscribe to a feed by URL, Lantern fetches and parses RSS or Atom, and read state stays on the phone. There is no account and no server.
+
+The visual language follows the [Lantern prototype](https://github.com/alexxhchen-nu/lantern): a cool paper wash, frosted panes (SwiftUI material blur), ink text, and a serif article face. The product research in that repo is what kept this version small. Sync, RSSHub, OPML, starring, folders, and theme controls belong to later versions.
+
+## What v1 does
+
+- Add a feed from an `http` or `https` address
+- Fetch the feed on device and parse RSS 2.0 and Atom
+- Browse feeds, then articles, then read one article
+- Mark an article read when you open it, mark it unread again, mark a whole feed read, and hide read articles
+- Pull to refresh a feed. Articles you have already read stay read
+- Save the library with SwiftData
+
+## Project layout
+
+The Xcode project is generated, not committed. [`project.yml`](project.yml) is the reviewable source of the targets, the iOS 17 deployment target, and the signing settings. [XcodeGen](https://github.com/yonaskolb/XcodeGen) turns it into `Lantern.xcodeproj` locally and in CI. A generated `project.pbxproj` is a poor diff; the spec file is the one to read.
+
+```bash
+brew install xcodegen
+xcodegen generate
+open Lantern.xcodeproj
+```
+
+There are no third-party libraries in the app. XML parsing uses `XMLParser`. Article ids are SHA-256 from CryptoKit.
+
+## Continuous integration
+
+[`.github/workflows/ios.yml`](.github/workflows/ios.yml) runs on every push and pull request.
+
+The runner is `macos-26` (arm64, the image behind `macos-latest` in [actions/runner-images](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md)). The job selects **Xcode 26.6**, which that image lists as the default, and tests on the **iPhone 17 / iOS 26.5** simulator installed there. If a later image drops that runtime, the script falls back to the newest available iPhone simulator and prints the destination it used.
+
+The build and the tests pass `CODE_SIGNING_ALLOWED=NO`. The workflow does not use a certificate, a provisioning profile, or any GitHub secret.
+
+## TestFlight later
+
+Simulator builds are enough for this phase. A TestFlight or App Store build will need all of the following, none of which are in this repo:
+
+- An Apple Developer Program membership
+- An App ID and an App Store Connect app for `app.lantern.reader`
+- An App Store Connect API key stored as GitHub Actions secrets (key id, issuer id, and the `.p8` contents). Do not commit the key
+- A signing step (automatic signing or a distribution certificate) that replaces `CODE_SIGNING_ALLOWED=NO`
+
+## Decisions
+
+- **Light only.** The clickable prototype is light-only, so v1 locks the appearance to light and uses system materials. `Reduce Transparency` swaps the blur for an opaque white surface.
+- **English interface.** Strings are English so the simulator UI test is stable on the GitHub runner. Chinese copy from the prototype is not in this version.
+- **Plain-text reader.** Article HTML is turned into text. Scripts and styles are dropped. Images, embedded players, and a web view are not in v1.
+- **Direct fetch.** The phone requests the feed URL itself. There is no proxy, no conditional GET, and no RSSHub rewriting. `http` feeds are allowed (`NSAllowsArbitraryLoads`) because many feeds are still not HTTPS.
+- **Identity.** An article id is SHA-256 of the feed id plus its guid, or the link when there is no guid. Refresh updates the text and keeps `isRead`.
+- **Left out of v1**, on purpose: accounts, sync, OPML import and export, folders, starring, search, JSON Feed, RDF, full-text extraction, custom CSS, and the prototype's keyboard shortcuts.
