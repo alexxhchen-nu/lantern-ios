@@ -34,17 +34,21 @@ struct ArticleReaderView: View {
     private func reader(_ article: Article) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text(article.title)
-                    .font(.system(size: 28, weight: .medium, design: .serif))
-                    .foregroundStyle(LanternColor.inkTitle)
-                    .accessibilityIdentifier("article-title")
-                meta(article)
-                Text(bodyText(article))
-                    .font(.system(size: 19, design: .serif))
-                    .foregroundStyle(LanternColor.inkBody)
-                    .lineSpacing(7)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier("article-body")
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(article.title)
+                        .font(.system(size: 28, weight: .medium, design: .serif))
+                        .foregroundStyle(LanternColor.inkTitle)
+                        .accessibilityIdentifier("article-title")
+                    meta(article)
+                    Text(bodyText(article))
+                        .font(.system(size: 19, design: .serif))
+                        .foregroundStyle(LanternColor.inkBody)
+                        .lineSpacing(7)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityIdentifier("article-body")
+                }
+                .padding(20)
+                .glassCard()
                 if let url = originalURL(article) {
                     Link(destination: url) {
                         Text("Open original")
@@ -52,12 +56,10 @@ struct ArticleReaderView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .lanternProminentButton()
                     .accessibilityIdentifier("open-original")
                 }
             }
-            .padding(20)
-            .glassCard()
             .padding(16)
         }
         .toolbar {

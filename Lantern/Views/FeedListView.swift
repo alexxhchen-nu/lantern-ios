@@ -40,30 +40,37 @@ struct FeedListView: View {
     private var emptyState: some View {
         VStack(spacing: 18) {
             Spacer()
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Your reading room is empty.")
-                    .font(.system(size: 28, weight: .medium, design: .serif))
-                    .foregroundStyle(LanternColor.inkTitle)
-                Text("Add a feed address to start reading.")
-                    .font(.body)
-                    .foregroundStyle(LanternColor.inkMuted)
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Your reading room is empty.")
+                        .font(.system(size: 28, weight: .medium, design: .serif))
+                        .foregroundStyle(LanternColor.inkTitle)
+                    Text("Add a feed address to start reading.")
+                        .font(.body)
+                        .foregroundStyle(LanternColor.inkMuted)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(22)
+                .glassCard()
                 Button("Add a feed") {
                     showingAdd = true
                 }
-                .buttonStyle(.borderedProminent)
+                .lanternProminentButton()
                 .controlSize(.large)
-                .padding(.top, 8)
                 .accessibilityIdentifier("add-feed-empty")
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(22)
-            .glassCard()
             .padding(.horizontal, 20)
             Spacer()
         }
     }
 
     private var feedList: some View {
+        LanternGlassGroup {
+            feedRows
+        }
+    }
+
+    private var feedRows: some View {
         List {
             Section {
                 ForEach(feeds) { feed in

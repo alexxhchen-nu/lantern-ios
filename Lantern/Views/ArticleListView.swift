@@ -51,6 +51,29 @@ struct ArticleListView: View {
     }
 
     private func articleList(_ feed: Feed) -> some View {
+        LanternGlassGroup {
+            articleRows(feed)
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button(unreadOnly ? "All" : "Unread") {
+                    unreadOnly.toggle()
+                }
+                .accessibilityIdentifier("unread-filter")
+                if feed.unreadCount > 0 {
+                    Button {
+                        try? Library.markAllRead(feed, context: modelContext)
+                    } label: {
+                        Image(systemName: "checkmark.circle")
+                    }
+                    .accessibilityLabel("Mark all read")
+                    .accessibilityIdentifier("mark-all-read")
+                }
+            }
+        }
+    }
+
+    private func articleRows(_ feed: Feed) -> some View {
         List {
             if articles.isEmpty {
                 Text(unreadOnly ? "You're caught up." : "No articles yet.")
@@ -75,23 +98,6 @@ struct ArticleListView: View {
         .accessibilityIdentifier("article-list")
         .refreshable {
             await refresh(feed)
-        }
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button(unreadOnly ? "All" : "Unread") {
-                    unreadOnly.toggle()
-                }
-                .accessibilityIdentifier("unread-filter")
-                if feed.unreadCount > 0 {
-                    Button {
-                        try? Library.markAllRead(feed, context: modelContext)
-                    } label: {
-                        Image(systemName: "checkmark.circle")
-                    }
-                    .accessibilityLabel("Mark all read")
-                    .accessibilityIdentifier("mark-all-read")
-                }
-            }
         }
     }
 

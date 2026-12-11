@@ -2,7 +2,7 @@
 
 Lantern is a native iPhone RSS reader. This repository is the first iOS version: a small, on-device app. You subscribe to a feed by URL, Lantern fetches and parses RSS or Atom, and read state stays on the phone. There is no account and no server.
 
-The visual language follows the [Lantern prototype](https://github.com/alexxhchen-nu/lantern): a cool paper wash, frosted panes (SwiftUI material blur), ink text, and a serif article face. The product research in that repo is what kept this version small. Sync, RSSHub, OPML, starring, folders, and theme controls belong to later versions.
+The visual language follows the [Lantern prototype](https://github.com/alexxhchen-nu/lantern): a cool paper wash, ink text, and a serif article face. On iOS 26 the frosted panes are system Liquid Glass (navigation bar, sheet, `.glassEffect` plates, and `.glassProminent` actions). iOS 17 through 25 keep a material blur. The product research in that repo is what kept this version small. Sync, RSSHub, OPML, starring, folders, and theme controls belong to later versions.
 
 ## What v1 does
 
@@ -33,6 +33,8 @@ The runner is `macos-26` (arm64, the image behind `macos-latest` in [actions/run
 
 The build and the tests pass `CODE_SIGNING_ALLOWED=NO`. The workflow does not use a certificate, a provisioning profile, or any GitHub secret.
 
+The UI test `testCapturesMainScreens` attaches simulator screenshots of the feed list, the article list, the reader, and the add-feed sheet. The job exports those images and uploads them as the `liquid-glass-screenshots` artifact.
+
 ## TestFlight later
 
 Simulator builds are enough for this phase. A TestFlight or App Store build will need all of the following, none of which are in this repo:
@@ -44,7 +46,7 @@ Simulator builds are enough for this phase. A TestFlight or App Store build will
 
 ## Decisions
 
-- **Light only.** The clickable prototype is light-only, so v1 locks the appearance to light and uses system materials. `Reduce Transparency` swaps the blur for an opaque white surface.
+- **Light only.** The clickable prototype is light-only, so v1 locks the appearance to light. On iOS 26, bars and the add-feed sheet use system Liquid Glass, list and reader plates use `glassEffect`, and primary buttons use `glassProminent`. Earlier systems keep `ultraThinMaterial`. `Reduce Transparency` swaps those surfaces for opaque white.
 - **English interface.** Strings are English so the simulator UI test is stable on the GitHub runner. Chinese copy from the prototype is not in this version.
 - **Plain-text reader.** Article HTML is turned into text. Scripts and styles are dropped. Images, embedded players, and a web view are not in v1.
 - **Direct fetch.** The phone requests the feed URL itself. There is no proxy, no conditional GET, and no RSSHub rewriting. `http` feeds are allowed (`NSAllowsArbitraryLoads`) because many feeds are still not HTTPS.

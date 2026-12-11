@@ -22,7 +22,8 @@ struct AddFeedSheet: View {
                     .textContentType(.URL)
                     .submitLabel(.go)
                     .padding(14)
-                    .background(Color.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .foregroundStyle(LanternColor.inkTitle)
+                    .lanternFieldGlass()
                     .accessibilityIdentifier("feed-url-field")
                     .onSubmit { Task { await add() } }
                 Text("Paste an RSS or Atom link.")
@@ -46,7 +47,7 @@ struct AddFeedSheet: View {
                             .frame(maxWidth: .infinity)
                     }
                 }
-                .buttonStyle(.borderedProminent)
+                .lanternProminentButton()
                 .controlSize(.large)
                 .disabled(isWorking)
                 .accessibilityIdentifier("add-feed-confirm")
@@ -61,7 +62,7 @@ struct AddFeedSheet: View {
                         .accessibilityIdentifier("add-feed-cancel")
                 }
             }
-            .lanternScreen()
+            .lanternSheet()
         }
         .presentationDetents([.large])
     }

@@ -30,3 +30,11 @@ jobs:
           name: test-results
           path: TestResults.xcresult
           if-no-files-found: ignore
+
+      - name: Upload simulator screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: liquid-glass-screenshots
+          path: screenshots/
+          if-no-files-found: ignore
