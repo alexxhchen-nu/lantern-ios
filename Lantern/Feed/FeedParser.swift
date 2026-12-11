@@ -230,17 +230,16 @@ private struct PartialItem {
         return ParsedItem(
             title: inlineTitle.isEmpty ? "Untitled" : inlineTitle,
             link: link,
-            guid: guid?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty,
-            author: author.map(FeedXMLDelegate.displayAuthor).nilIfEmpty,
+            guid: Self.nonEmpty(guid),
+            author: Self.nonEmpty(author.map(FeedXMLDelegate.displayAuthor)),
             summary: HTMLText.plainText(summarySource, limit: 240),
             contentHTML: body,
             publishedAt: FeedDateParser.parse(publishedRaw ?? updatedRaw)
         )
     }
-}
 
-private extension String {
-    var nilIfEmpty: String? {
-        isEmpty ? nil : self
+    private static func nonEmpty(_ value: String?) -> String? {
+        let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return trimmed.isEmpty ? nil : trimmed
     }
 }
