@@ -4,8 +4,23 @@ import XCTest
 
 @MainActor
 final class LibraryTests: XCTestCase {
+    override func setUp() async throws {
+        let context = try XCTUnwrap(LanternDatabase.container).mainContext
+        for article in try context.fetch(FetchDescriptor<Article>()) {
+            context.delete(article)
+        }
+        for feed in try context.fetch(FetchDescriptor<Feed>()) {
+            context.delete(feed)
+        }
+        try context.save()
+    }
+
+    private var context: ModelContext {
+        LanternDatabase.container.mainContext
+    }
+
     func testSubscribePersistsFeedAndRefreshKeepsReadArticles() async throws {
-        let context = try makeContext()
+        let context = self.context
         let now = Date(timeIntervalSince1970: 1_700_000_000)
         let fetcher = SequenceFetcher(payloads: [Fixtures.rss, Fixtures.rssUpdated])
 
@@ -31,7 +46,7 @@ final class LibraryTests: XCTestCase {
     }
 
     func testDuplicateURLIsRejected() async throws {
-        let context = try makeContext()
+        let context = self.context
         let fetcher = SequenceFetcher(payloads: [Fixtures.rss, Fixtures.rss])
         _ = try await Library.subscribe(rawURL: "https://example.com/feed/", context: context, fetcher: fetcher)
         do {
@@ -43,7 +58,7 @@ final class LibraryTests: XCTestCase {
     }
 
     func testInvalidPageBecomesNotAFeed() async throws {
-        let context = try makeContext()
+        let context = self.context
         let fetcher = SequenceFetcher(payloads: [Data("<html></html>".utf8)])
         do {
             _ = try await Library.subscribe(rawURL: "https://example.com/page", context: context, fetcher: fetcher)
@@ -54,7 +69,7 @@ final class LibraryTests: XCTestCase {
     }
 
     func testMarkAllReadAndDelete() async throws {
-        let context = try makeContext()
+        let context = self.context
         let feed = try await Library.subscribe(
             rawURL: "https://example.com/feed.xml",
             context: context,
@@ -68,11 +83,6 @@ final class LibraryTests: XCTestCase {
         XCTAssertTrue(try context.fetch(FetchDescriptor<Article>()).isEmpty)
     }
 
-    private func makeContext() throws -> ModelContext {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-        let container = try ModelContainer(for: Feed.self, Article.self, configurations: configuration)
-        return container.mainContext
-    }
 }
 
 private final class SequenceFetcher: FeedFetching {
