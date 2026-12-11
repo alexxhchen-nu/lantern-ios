@@ -1,0 +1,76 @@
+name: Lantern
+options:
+  bundleIdPrefix: app.lantern
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGN_IDENTITY: ""
+    DEVELOPMENT_TEAM: ""
+    PROVISIONING_PROFILE_SPECIFIER: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    ENABLE_TESTABILITY: YES
+    ENABLE_DEBUG_DYLIB: NO
+    SWIFT_STRICT_CONCURRENCY: minimal
+targets:
+  Lantern:
+    type: application
+    platform: iOS
+    sources:
+      - path: Lantern
+        excludes:
+          - Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.lantern.reader
+        PRODUCT_NAME: Lantern
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Lantern/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Lantern
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        ENABLE_PREVIEWS: NO
+  LanternTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: LanternTests
+    dependencies:
+      - target: Lantern
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.lantern.reader.tests
+        GENERATE_INFOPLIST_FILE: YES
+  LanternUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: LanternUITests
+    dependencies:
+      - target: Lantern
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.lantern.reader.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Lantern:
+    build:
+      targets:
+        Lantern: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - name: LanternTests
+        - name: LanternUITests
+      gatherCoverageData: false
