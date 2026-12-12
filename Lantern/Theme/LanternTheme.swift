@@ -60,7 +60,7 @@ struct LanternPalette: Equatable {
     var inkTitle: LanternRGBA
     var inkBody: LanternRGBA
     var inkMuted: LanternRGBA
-    /// Terracotta for the unread dot and the star only. Contrast on the cream page is about 3:1, so it is never used for text.
+    /// Terracotta for the unread dot and the star only. Contrast on white is about 3.2:1, so it is never used for text.
     var accent: LanternRGBA
     var chipLabel: LanternRGBA
     var fieldFill: LanternRGBA
@@ -87,35 +87,32 @@ struct LanternPalette: Equatable {
         LanternRGBA(red: inkTitle.red, green: inkTitle.green, blue: inkTitle.blue, alpha: 0.08)
     }
 
-    /// Modern Museum source: page `#F9F5EB`, navy `#22356F`, terracotta `#C97B63`.
-    /// Secondary `#58658E` is navy mixed 25% toward the page so it clears 4.5:1 (about 5.3:1). It is derived, not a source swatch.
-    /// Chip labels use the page color so cream sits on the navy fill.
+    /// Light page is pure white. Navy and terracotta are the Modern Museum source colors.
+    /// Secondary `#596893` is navy mixed 25% toward white so it clears 4.5:1 on white (about 5.5:1). Derived, not a source swatch.
+    /// `fieldFill` is white mixed 8% toward navy (`#EDEFF3`) so chips, fields, tiles, and the sheet stay visible on white.
+    /// The glass stroke is navy at 16% opacity for the same reason.
     static let light = LanternPalette(
-        page: LanternRGBA(hex: 0xF9F5EB),
+        page: LanternRGBA(hex: 0xFFFFFF),
         inkTitle: LanternRGBA(hex: 0x22356F),
         inkBody: LanternRGBA(hex: 0x22356F),
-        inkMuted: LanternRGBA(hex: 0x22356F).mixed(with: LanternRGBA(hex: 0xF9F5EB), amount: 0.25),
+        inkMuted: LanternRGBA(hex: 0x22356F).mixed(with: LanternRGBA(hex: 0xFFFFFF), amount: 0.25),
         accent: LanternRGBA(hex: 0xC97B63),
-        chipLabel: LanternRGBA(hex: 0xF9F5EB),
-        fieldFill: LanternRGBA(hex: 0xFFFFFF, alpha: 0.72),
-        glassHighlight: LanternRGBA(hex: 0xFFFFFF, alpha: 0.72)
+        chipLabel: LanternRGBA(hex: 0xFFFFFF),
+        fieldFill: LanternRGBA(hex: 0xFFFFFF).mixed(with: LanternRGBA(hex: 0x22356F), amount: 0.08),
+        glassHighlight: LanternRGBA(hex: 0x22356F, alpha: 0.16)
     )
 
-    /// Derived dark variant, not from the Modern Museum source.
-    /// Page `#0E1428` is a deep navy-black in the same family as `#22356F`.
-    /// Primary text reuses the cream page color (about 16.8:1).
-    /// Secondary text is that cream mixed 45% toward navy (`#989FB3`, about 6.9:1 on the dark page).
-    /// Accent is terracotta mixed 20% toward cream (`#D3937E`), a slightly lifted mark color. It is still not used for text.
-    /// Chip labels use the dark page so they sit on the cream fill.
+    /// Dark mode is unchanged from the cream-page derivation. It does not follow the white light page.
+    /// Page `#0E1428`, cream text `#F9F5EB`, secondary `#989FB3`, lifted terracotta `#D3937E`.
     static let dark = LanternPalette(
         page: LanternRGBA(hex: 0x0E1428),
-        inkTitle: light.page,
-        inkBody: light.page,
-        inkMuted: light.page.mixed(with: light.inkTitle, amount: 0.45),
-        accent: light.accent.mixed(with: light.page, amount: 0.20),
+        inkTitle: LanternRGBA(hex: 0xF9F5EB),
+        inkBody: LanternRGBA(hex: 0xF9F5EB),
+        inkMuted: LanternRGBA(hex: 0xF9F5EB).mixed(with: LanternRGBA(hex: 0x22356F), amount: 0.45),
+        accent: LanternRGBA(hex: 0xC97B63).mixed(with: LanternRGBA(hex: 0xF9F5EB), amount: 0.20),
         chipLabel: LanternRGBA(hex: 0x0E1428),
-        fieldFill: LanternRGBA(red: light.page.red, green: light.page.green, blue: light.page.blue, alpha: 0.08),
-        glassHighlight: LanternRGBA(red: light.page.red, green: light.page.green, blue: light.page.blue, alpha: 0.22)
+        fieldFill: LanternRGBA(hex: 0xF9F5EB, alpha: 0.08),
+        glassHighlight: LanternRGBA(hex: 0xF9F5EB, alpha: 0.22)
     )
 
     static func forStyle(_ style: UIUserInterfaceStyle) -> LanternPalette {
@@ -206,10 +203,11 @@ private struct LanternChipPlate: ViewModifier {
     func body(content: Content) -> some View {
         if glass {
             content
+                .background(Capsule(style: .continuous).fill(LanternColor.fieldFill))
                 .lanternGlass(cornerRadius: 18, interactive: true)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.5)
+                    Capsule(style: .continuous)
+                        .strokeBorder(LanternColor.inkTitle.opacity(0.16), lineWidth: 0.5)
                 )
                 .shadow(color: Color.black.opacity(0.12), radius: 6, y: 2)
         } else {
@@ -331,7 +329,9 @@ private struct LanternFieldGlass: ViewModifier {
     @ViewBuilder
     private func field(_ content: Content, shape: RoundedRectangle) -> some View {
         if #available(iOS 26, *) {
-            content.glassEffect(.regular, in: shape)
+            content
+                .background(LanternColor.fieldFill, in: shape)
+                .glassEffect(.regular, in: shape)
         } else {
             content.background(LanternColor.fieldFill, in: shape)
         }
@@ -434,6 +434,7 @@ private struct LanternSheetFill: ViewModifier {
 /// iOS 26 keeps the system Liquid Glass sheet. Earlier systems use a material.
 struct LanternSheetPresentation: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         if reduceTransparency {
@@ -446,7 +447,11 @@ struct LanternSheetPresentation: ViewModifier {
     @ViewBuilder
     private func presented(_ content: Content) -> some View {
         if #available(iOS 26, *) {
-            content
+            if colorScheme == .light {
+                content.presentationBackground(LanternColor.fieldFill)
+            } else {
+                content
+            }
         } else {
             content.presentationBackground(.ultraThinMaterial)
         }

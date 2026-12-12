@@ -10,6 +10,10 @@ struct StarredListView: View {
 
     var body: some View {
         List {
+            LanternLargeTitle(title: "Starred")
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 16))
             if starred.isEmpty {
                 Text("No starred articles.")
                     .font(LanternFont.body(17, relativeTo: .body))
@@ -25,7 +29,12 @@ struct StarredListView: View {
         }
         .listStyle(.plain)
         .navigationTitle("Starred")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
+            }
+        }
         .accessibilityIdentifier("starred-list")
         .lanternScreen()
     }

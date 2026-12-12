@@ -50,7 +50,8 @@ enum LanternFont {
 
     /// Navigation titles, bar buttons, tab labels, and the search field are UIKit chrome.
     /// `UIFontMetrics` matches the Dynamic Type scaling of `Font.custom(_:relativeTo:)`.
-    /// Title attributes are set on the bar appearance proxy only. A full bar appearance would cover Liquid Glass.
+    /// Title colors are written onto every bar appearance, including the scroll-edge one iOS 26 uses for large titles.
+    /// The appearances stay transparent so they do not paint over Liquid Glass.
     static func installAppearance() {
         let ink = LanternColor.uiColor(\.inkTitle)
         let large = scaled(34, style: .largeTitle)
@@ -59,16 +60,45 @@ enum LanternFont {
         let tab = scaled(10, style: .caption2)
         let search = scaled(17, style: .body)
 
-        let navigation = UINavigationBar.appearance()
-        navigation.largeTitleTextAttributes = [.font: large, .foregroundColor: ink]
-        navigation.titleTextAttributes = [.font: inline, .foregroundColor: ink]
+        let titleAttributes: [NSAttributedString.Key: Any] = [.font: inline, .foregroundColor: ink]
+        let largeAttributes: [NSAttributedString.Key: Any] = [.font: large, .foregroundColor: ink]
+        let navigationAppearance = UINavigationBarAppearance()
+        navigationAppearance.configureWithTransparentBackground()
+        navigationAppearance.titleTextAttributes = titleAttributes
+        navigationAppearance.largeTitleTextAttributes = largeAttributes
 
-        let barAttributes: [NSAttributedString.Key: Any] = [.font: bar]
+        let navigation = UINavigationBar.appearance()
+        navigation.standardAppearance = navigationAppearance
+        navigation.compactAppearance = navigationAppearance
+        navigation.scrollEdgeAppearance = navigationAppearance
+        navigation.compactScrollEdgeAppearance = navigationAppearance
+        navigation.titleTextAttributes = titleAttributes
+        navigation.largeTitleTextAttributes = largeAttributes
+        navigation.tintColor = ink
+
+        let barAttributes: [NSAttributedString.Key: Any] = [.font: bar, .foregroundColor: ink]
         let items = UIBarButtonItem.appearance()
         items.setTitleTextAttributes(barAttributes, for: .normal)
         items.setTitleTextAttributes(barAttributes, for: .highlighted)
+        items.tintColor = ink
 
-        let tabAttributes: [NSAttributedString.Key: Any] = [.font: tab]
+        let tabAttributes: [NSAttributedString.Key: Any] = [.font: tab, .foregroundColor: ink]
+        let tabItem = UITabBarItemAppearance()
+        tabItem.normal.titleTextAttributes = tabAttributes
+        tabItem.selected.titleTextAttributes = tabAttributes
+        tabItem.normal.iconColor = ink
+        tabItem.selected.iconColor = ink
+        let tabAppearance = UITabBarAppearance()
+        tabAppearance.configureWithTransparentBackground()
+        tabAppearance.stackedLayoutAppearance = tabItem
+        tabAppearance.inlineLayoutAppearance = tabItem
+        tabAppearance.compactInlineLayoutAppearance = tabItem
+        let tabBar = UITabBar.appearance()
+        tabBar.standardAppearance = tabAppearance
+        tabBar.scrollEdgeAppearance = tabAppearance
+        tabBar.tintColor = ink
+        tabBar.unselectedItemTintColor = ink
+        UIImageView.appearance(whenContainedInInstancesOf: [UITabBar.self]).tintColor = ink
         let tabs = UITabBarItem.appearance()
         tabs.setTitleTextAttributes(tabAttributes, for: .normal)
         tabs.setTitleTextAttributes(tabAttributes, for: .selected)
