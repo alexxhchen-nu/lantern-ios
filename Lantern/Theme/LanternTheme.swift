@@ -6,38 +6,101 @@ enum LanternColor {
     static let inkMuted = Color(red: 92 / 255, green: 92 / 255, blue: 89 / 255)
     static let unread = Color(red: 31 / 255, green: 95 / 255, blue: 208 / 255)
     static let primaryButton = Color(red: 42 / 255, green: 95 / 255, blue: 214 / 255)
-    static let washTop = Color(red: 238 / 255, green: 244 / 255, blue: 251 / 255)
-    static let washBottom = Color(red: 232 / 255, green: 241 / 255, blue: 248 / 255)
-    static let orbBlue = Color(red: 61 / 255, green: 143 / 255, blue: 230 / 255)
-    static let orbTeal = Color(red: 78 / 255, green: 205 / 255, blue: 196 / 255)
     static let hairline = Color(red: 20 / 255, green: 20 / 255, blue: 19 / 255).opacity(0.08)
+    /// Editorial accent, dark enough for small caps on white and for white chip labels.
+    static let accent = Color(red: 158 / 255, green: 18 / 255, blue: 36 / 255)
     static let opaqueSurface = Color.white.opacity(0.96)
     static let legacyShadow = Color(red: 20 / 255, green: 18 / 255, blue: 14 / 255).opacity(0.08)
 }
 
-struct LanternWash: View {
+struct EditorialRule: View {
     var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: [LanternColor.washTop, LanternColor.washBottom],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            Circle()
-                .fill(LanternColor.orbBlue.opacity(0.38))
-                .frame(width: 280, height: 280)
-                .blur(radius: 50)
-                .offset(x: -130, y: -240)
-            Circle()
-                .fill(LanternColor.orbTeal.opacity(0.30))
-                .frame(width: 240, height: 240)
-                .blur(radius: 48)
-                .offset(x: 150, y: 40)
-            Circle()
-                .fill(Color.white.opacity(0.75))
-                .frame(width: 220, height: 220)
-                .blur(radius: 40)
-                .offset(x: 30, y: 380)
+        Rectangle()
+            .fill(LanternColor.inkTitle.opacity(0.16))
+            .frame(height: 0.5)
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)
+    }
+}
+
+struct LanternFilterChip: View {
+    let title: String
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(selected ? Color.white : LanternColor.inkTitle)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background {
+                    if selected {
+                        Capsule(style: .continuous).fill(LanternColor.accent)
+                    }
+                }
+                .modifier(LanternChipPlate(glass: !selected))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+private struct LanternChipPlate: ViewModifier {
+    var glass: Bool
+
+    func body(content: Content) -> some View {
+        if glass {
+            content
+                .lanternGlass(cornerRadius: 18, interactive: true)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.5)
+                )
+                .shadow(color: Color.black.opacity(0.12), radius: 6, y: 2)
+        } else {
+            content
+        }
+    }
+}
+
+/// Round Liquid Glass toolbar control. Earlier systems use a bordered circle.
+struct LanternRoundToolbarButton: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        if reduceTransparency {
+            content.buttonStyle(.bordered).buttonBorderShape(.circle)
+        } else {
+            glass(content)
+        }
+    }
+
+    @ViewBuilder
+    private func glass(_ content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .shadow(color: Color.black.opacity(0.14), radius: 6, y: 2)
+        } else {
+            content.buttonStyle(.bordered).buttonBorderShape(.circle)
+        }
+    }
+}
+
+/// Plain white in light mode. Dark mode uses the system background so the page stays readable.
+struct LanternWash: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Group {
+            if colorScheme == .dark {
+                Color(.systemBackground)
+            } else {
+                Color.white
+            }
         }
         .accessibilityHidden(true)
     }

@@ -9,6 +9,10 @@ enum SeedLibrary {
     static let feedTitle = "Lantern Notes"
     static let articleTitle = "Frosted morning"
     static let articleBody = "A quiet note about reading under frosted glass."
+    static let articleHTML = """
+    <p>The morning light sat on the page like frosted glass, and the first line held still long enough to read.</p>
+    <p>Nothing else on the desk asked for attention.</p>
+    """
 
     @MainActor
     static func insert(into context: ModelContext) {
@@ -19,7 +23,7 @@ enum SeedLibrary {
             link: "https://example.com/frosted-morning",
             author: "Lantern",
             summary: articleBody,
-            contentHTML: "<p>\(articleBody)</p>",
+            contentHTML: articleHTML,
             publishedAt: Date(timeIntervalSince1970: 1_700_000_000),
             isRead: false
         )

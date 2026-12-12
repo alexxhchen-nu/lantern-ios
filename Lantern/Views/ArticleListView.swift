@@ -34,7 +34,7 @@ struct ArticleListView: View {
             }
         }
         .navigationTitle(feed?.title ?? "Articles")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
         .lanternScreen()
         .alert("Couldn't refresh", isPresented: errorIsPresented) {
             Button("OK", role: .cancel) {}
@@ -55,17 +55,14 @@ struct ArticleListView: View {
             articleRows(feed)
         }
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button(unreadOnly ? "All" : "Unread") {
-                    unreadOnly.toggle()
-                }
-                .accessibilityIdentifier("unread-filter")
+            ToolbarItem(placement: .topBarTrailing) {
                 if feed.unreadCount > 0 {
                     Button {
                         try? Library.markAllRead(feed, context: modelContext)
                     } label: {
-                        Image(systemName: "checkmark.circle")
+                        Image(systemName: "checkmark")
                     }
+                    .modifier(LanternRoundToolbarButton())
                     .accessibilityLabel("Mark all read")
                     .accessibilityIdentifier("mark-all-read")
                 }
@@ -75,9 +72,10 @@ struct ArticleListView: View {
 
     private func articleRows(_ feed: Feed) -> some View {
         List {
+            scopeRow(feed)
             if articles.isEmpty {
                 Text(unreadOnly ? "You're caught up." : "No articles yet.")
-                    .font(.body)
+                    .font(.system(size: 17, design: .serif))
                     .foregroundStyle(LanternColor.inkMuted)
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
@@ -85,25 +83,42 @@ struct ArticleListView: View {
                 ForEach(articles) { article in
                     NavigationLink(value: Route.article(article.stableID)) {
                         ArticleRow(article: article)
-                            .padding(.vertical, 8)
-                            .padding(.horizontal, 12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .lanternGlass(cornerRadius: 16)
                     }
                     .accessibilityIdentifier("article-row-\(article.title)")
                     .accessibilityLabel("\(article.title), \(article.isRead ? "Read" : "Unread")")
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
-                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 16))
                 }
             }
         }
         .listStyle(.plain)
-        .listRowSpacing(8)
         .accessibilityIdentifier("article-list")
         .refreshable {
             await refresh(feed)
         }
+    }
+
+    private func scopeRow(_ feed: Feed) -> some View {
+        HStack(spacing: 8) {
+            LanternFilterChip(title: "All", selected: !unreadOnly) {
+                unreadOnly = false
+            }
+            LanternFilterChip(title: "Unread", selected: unreadOnly) {
+                unreadOnly = true
+            }
+            .accessibilityIdentifier("unread-filter")
+            Spacer(minLength: 8)
+            if feed.unreadCount > 0 {
+                Text("\(feed.unreadCount) unread")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(LanternColor.inkMuted)
+            }
+        }
+        .padding(.vertical, 4)
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+        .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 14, trailing: 20))
     }
 
     private func refresh(_ feed: Feed) async {
@@ -120,36 +135,67 @@ struct ArticleListView: View {
 
 private struct ArticleRow: View {
     let article: Article
-    private static let relative: RelativeDateTimeFormatter = {
-        let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .abbreviated
-        return formatter
-    }()
+
+    private var initial: String {
+        let letter = article.title.first { $0.isLetter || $0.isNumber }
+        return letter.map { String($0).uppercased() } ?? "•"
+    }
+
+    private var byline: String {
+        let date = article.publishedAt.formatted(.dateTime.month(.abbreviated).day().year())
+        var parts: [String] = []
+        if let author = article.author?.trimmingCharacters(in: .whitespacesAndNewlines), !author.isEmpty {
+            parts.append(author)
+        }
+        parts.append(date)
+        let body = ArticleText.body(of: article)
+        if let read = ReadingTime.label(for: body) {
+            parts.append(read)
+        }
+        return parts.joined(separator: "  ·  ")
+    }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Circle()
-                .fill(article.isRead ? Color.clear : LanternColor.unread)
-                .frame(width: 8, height: 8)
-                .padding(.top, 7)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(article.title)
-                    .font(.body.weight(article.isRead ? .regular : .semibold))
-                    .foregroundStyle(LanternColor.inkTitle)
-                    .lineLimit(2)
-                if !article.summary.isEmpty {
-                    Text(article.summary)
-                        .font(.subheadline)
-                        .foregroundStyle(LanternColor.inkMuted)
-                        .lineLimit(2)
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 14) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("\u{201C}\(article.title)\u{201D}")
+                        .font(.system(size: 22, weight: .regular, design: .serif))
+                        .foregroundStyle(article.isRead ? LanternColor.inkMuted : LanternColor.inkTitle)
+                        .lineLimit(3)
+                        .multilineTextAlignment(.leading)
+                    if !article.summary.isEmpty {
+                        Text(article.summary)
+                            .font(.system(size: 16, weight: .regular, design: .serif))
+                            .foregroundStyle(LanternColor.inkBody)
+                            .lineLimit(3)
+                    }
+                    HStack(alignment: .center, spacing: 6) {
+                        if !article.isRead {
+                            Circle()
+                                .fill(LanternColor.accent)
+                                .frame(width: 6, height: 6)
+                                .accessibilityHidden(true)
+                        }
+                        Text(byline)
+                            .font(.system(size: 13, weight: .bold, design: .serif))
+                            .foregroundStyle(LanternColor.inkTitle)
+                            .lineLimit(2)
+                    }
                 }
-                Text(Self.relative.localizedString(for: article.publishedAt, relativeTo: Date()))
-                    .font(.caption)
-                    .foregroundStyle(LanternColor.inkMuted)
-                    .monospacedDigit()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(initial)
+                    .font(.system(size: 28, weight: .medium, design: .serif))
+                    .foregroundStyle(LanternColor.inkTitle)
+                    .frame(width: 64, height: 64)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 2, style: .continuous)
+                            .strokeBorder(LanternColor.inkTitle.opacity(0.18), lineWidth: 0.5)
+                    )
+                    .accessibilityHidden(true)
             }
+            .padding(.vertical, 14)
+            EditorialRule()
         }
-        .padding(.vertical, 6)
     }
 }

@@ -5,9 +5,14 @@ struct FeedListView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Feed.title) private var feeds: [Feed]
     @State private var showingAdd = false
+    @State private var showsUnreadOnly = false
 
     private var unreadTotal: Int {
         feeds.reduce(0) { $0 + $1.unreadCount }
+    }
+
+    private var visibleFeeds: [Feed] {
+        showsUnreadOnly ? feeds.filter { $0.unreadCount > 0 } : feeds
     }
 
     var body: some View {
@@ -27,6 +32,7 @@ struct FeedListView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
+                .modifier(LanternRoundToolbarButton())
                 .accessibilityIdentifier("add-feed")
                 .accessibilityLabel("Add feed")
             }
@@ -72,66 +78,101 @@ struct FeedListView: View {
 
     private var feedRows: some View {
         List {
-            Section {
-                ForEach(feeds) { feed in
+            scopeRow
+            if visibleFeeds.isEmpty {
+                Text("You're caught up.")
+                    .font(.body)
+                    .foregroundStyle(LanternColor.inkMuted)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            } else {
+                ForEach(visibleFeeds) { feed in
                     NavigationLink(value: Route.feed(feed.id)) {
                         FeedRow(feed: feed)
-                            .padding(.vertical, 8)
-                            .padding(.horizontal, 12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .lanternGlass(cornerRadius: 16)
                     }
                     .accessibilityIdentifier("feed-row-\(feed.title)")
                     .accessibilityLabel("\(feed.title), \(feed.unreadCount) unread")
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
-                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 16))
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button("Delete", role: .destructive) {
                             try? Library.delete(feed, context: modelContext)
                         }
                     }
                 }
-            } header: {
-                if unreadTotal > 0 {
-                    Text("\(unreadTotal) unread")
-                        .font(.subheadline)
-                        .foregroundStyle(LanternColor.inkMuted)
-                        .textCase(nil)
-                }
             }
         }
         .listStyle(.plain)
-        .listRowSpacing(8)
         .accessibilityIdentifier("feed-list")
+    }
+
+    private var scopeRow: some View {
+        HStack(spacing: 8) {
+            LanternFilterChip(title: "All", selected: !showsUnreadOnly) {
+                showsUnreadOnly = false
+            }
+            .accessibilityIdentifier("feed-filter-all")
+            LanternFilterChip(title: "Unread", selected: showsUnreadOnly) {
+                showsUnreadOnly = true
+            }
+            .accessibilityIdentifier("feed-filter-unread")
+            Spacer(minLength: 8)
+            if unreadTotal > 0 {
+                Text("\(unreadTotal) unread")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(LanternColor.inkMuted)
+            }
+        }
+        .padding(.vertical, 4)
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+        .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 14, trailing: 20))
     }
 }
 
 private struct FeedRow: View {
     let feed: Feed
 
+    private var initial: String {
+        let letter = feed.title.first { $0.isLetter || $0.isNumber }
+        return letter.map { String($0).uppercased() } ?? "•"
+    }
+
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(feed.title)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(LanternColor.inkTitle)
-                    .lineLimit(2)
-                if let host = URL(string: feed.url)?.host(percentEncoded: false) {
-                    Text(host)
-                        .font(.subheadline)
-                        .foregroundStyle(LanternColor.inkMuted)
-                        .lineLimit(1)
+        VStack(spacing: 0) {
+            HStack(spacing: 14) {
+                Text(initial)
+                    .font(.system(size: 18, weight: .semibold, design: .serif))
+                    .foregroundStyle(LanternColor.accent)
+                    .frame(width: 44, height: 44)
+                    .background(
+                        LanternColor.accent.opacity(0.12),
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    )
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(feed.title)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(LanternColor.inkTitle)
+                        .lineLimit(2)
+                    if let host = URL(string: feed.url)?.host(percentEncoded: false) {
+                        Text(host)
+                            .font(.subheadline)
+                            .foregroundStyle(LanternColor.inkMuted)
+                            .lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 8)
+                if feed.unreadCount > 0 {
+                    Text("\(feed.unreadCount)")
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(LanternColor.unread)
                 }
             }
-            Spacer(minLength: 8)
-            if feed.unreadCount > 0 {
-                Text("\(feed.unreadCount)")
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(LanternColor.unread)
-            }
+            .padding(.vertical, 12)
+            EditorialRule()
         }
-        .padding(.vertical, 6)
     }
 }
