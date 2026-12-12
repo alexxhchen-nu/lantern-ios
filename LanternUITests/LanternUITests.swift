@@ -44,6 +44,35 @@ final class LanternUITests: XCTestCase {
         waitForExpectations(timeout: 8)
     }
 
+    func testCapturesMainScreens() throws {
+        let app = launch()
+
+        let feed = waitFor("feed-row-Lantern Notes", in: app)
+        XCTAssertTrue(feed.waitForExistence(timeout: 20))
+        capture("01-feed-list")
+
+        tap(feed)
+        let article = waitFor("article-row-Frosted morning", in: app)
+        XCTAssertTrue(article.waitForExistence(timeout: 8))
+        capture("02-article-list")
+
+        tap(article)
+        let title = waitFor("article-title", in: app)
+        XCTAssertTrue(title.waitForExistence(timeout: 8))
+        XCTAssertEqual(title.label, "Frosted morning")
+        capture("03-reader")
+
+        goBack(app, title: "Lantern Notes")
+        goBack(app, title: "Lantern")
+
+        let add = waitFor("add-feed", in: app)
+        XCTAssertTrue(add.waitForExistence(timeout: 8))
+        tap(add)
+        let field = app.textFields["feed-url-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        capture("04-add-feed")
+    }
+
     func testAddSheetRejectsANonURL() throws {
         let app = launch()
         let add = waitFor("add-feed", in: app)
@@ -89,6 +118,25 @@ final class LanternUITests: XCTestCase {
             RunLoop.current.run(until: Date().addingTimeInterval(0.2))
         }
         return app.descendants(matching: .any)[identifier]
+    }
+
+    private func capture(_ name: String) {
+        RunLoop.current.run(until: Date().addingTimeInterval(0.6))
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func goBack(_ app: XCUIApplication, title: String) {
+        let titled = app.navigationBars.buttons[title]
+        if titled.waitForExistence(timeout: 3) {
+            tap(titled)
+        } else {
+            let back = app.navigationBars.buttons.element(boundBy: 0)
+            XCTAssertTrue(back.waitForExistence(timeout: 4))
+            tap(back)
+        }
     }
 
     private func tap(_ element: XCUIElement) {

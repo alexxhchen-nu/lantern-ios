@@ -11,6 +11,8 @@ enum LanternColor {
     static let orbBlue = Color(red: 61 / 255, green: 143 / 255, blue: 230 / 255)
     static let orbTeal = Color(red: 78 / 255, green: 205 / 255, blue: 196 / 255)
     static let hairline = Color(red: 20 / 255, green: 20 / 255, blue: 19 / 255).opacity(0.08)
+    static let opaqueSurface = Color.white.opacity(0.96)
+    static let legacyShadow = Color(red: 20 / 255, green: 18 / 255, blue: 14 / 255).opacity(0.08)
 }
 
 struct LanternWash: View {
@@ -41,60 +43,233 @@ struct LanternWash: View {
     }
 }
 
-struct GlassRowBackground: View {
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+/// Groups Liquid Glass shapes so nearby panes can blend. Before iOS 26 this is a plain container.
+struct LanternGlassGroup<Content: View>: View {
+    private let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 16, style: .continuous)
-            .fill(reduceTransparency ? AnyShapeStyle(Color.white.opacity(0.96)) : AnyShapeStyle(.ultraThinMaterial))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Color.white.opacity(reduceTransparency ? 0 : 0.72), lineWidth: 1)
-            )
-            .padding(.vertical, 4)
-            .padding(.horizontal, 12)
+        glass(content)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    @ViewBuilder
+    private func glass(_ content: Content) -> some View {
+        if #available(iOS 26, *) {
+            GlassEffectContainer(spacing: 12) {
+                content
+            }
+        } else {
+            content
+        }
     }
 }
 
-struct GlassCard: ViewModifier {
+/// Liquid Glass plate on iOS 26. Reduce Transparency uses opaque white.
+/// Earlier systems keep the frosted material this plate replaces.
+private struct LanternGlassPlate: ViewModifier {
+    var cornerRadius: CGFloat
+    var interactive: Bool
+    var legacyShadow: Bool
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     func body(content: Content) -> some View {
-        content
-            .background {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(reduceTransparency ? AnyShapeStyle(Color.white.opacity(0.96)) : AnyShapeStyle(.ultraThinMaterial))
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(Color.white.opacity(reduceTransparency ? 0 : 0.72), lineWidth: 1)
-            }
-            .shadow(color: Color(red: 20 / 255, green: 18 / 255, blue: 14 / 255).opacity(0.08), radius: 12, y: 6)
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        if reduceTransparency {
+            shadowed(content.background(shape.fill(LanternColor.opaqueSurface)))
+        } else {
+            plated(content, shape: shape)
+        }
+    }
+
+    @ViewBuilder
+    private func plated(_ content: Content, shape: RoundedRectangle) -> some View {
+        if #available(iOS 26, *) {
+            content.glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
+        } else {
+            shadowed(
+                content
+                    .background(shape.fill(.ultraThinMaterial))
+                    .overlay(shape.strokeBorder(Color.white.opacity(0.72), lineWidth: 1))
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func shadowed<V: View>(_ content: V) -> some View {
+        if legacyShadow {
+            content.shadow(color: LanternColor.legacyShadow, radius: 12, y: 6)
+        } else {
+            content
+        }
+    }
+}
+
+private struct LanternFieldGlass: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        if reduceTransparency {
+            content.background(LanternColor.opaqueSurface, in: shape)
+        } else {
+            field(content, shape: shape)
+        }
+    }
+
+    @ViewBuilder
+    private func field(_ content: Content, shape: RoundedRectangle) -> some View {
+        if #available(iOS 26, *) {
+            content.glassEffect(.regular, in: shape)
+        } else {
+            content.background(Color.white.opacity(0.72), in: shape)
+        }
+    }
+}
+
+private struct LanternProminentButton: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        if reduceTransparency {
+            content.buttonStyle(.borderedProminent)
+        } else {
+            styled(content)
+        }
+    }
+
+    @ViewBuilder
+    private func styled(_ content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content.buttonStyle(.glassProminent)
+        } else {
+            content.buttonStyle(.borderedProminent)
+        }
+    }
+}
+
+/// iOS 26 navigation bars and sheets draw Liquid Glass unless a custom bar background covers it.
+private struct LanternToolbarChrome: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        if reduceTransparency {
+            content
+                .toolbarBackground(Color(white: 0.98), for: .navigationBar)
+                .toolbarBackground(.visible, for: .navigationBar)
+                .toolbarColorScheme(.light, for: .navigationBar)
+        } else {
+            chrome(content)
+        }
+    }
+
+    @ViewBuilder
+    private func chrome(_ content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content.toolbarColorScheme(.light, for: .navigationBar)
+        } else {
+            content
+                .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
+                .toolbarBackground(.visible, for: .navigationBar)
+                .toolbarColorScheme(.light, for: .navigationBar)
+        }
     }
 }
 
 struct LanternScreen: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .scrollContentBackground(.hidden)
+            .background(LanternWash().ignoresSafeArea())
+            .modifier(LanternToolbarChrome())
+    }
+}
+
+/// Clears the navigation stack's opaque fill so the sheet material shows through.
+/// A full-height sheet is opaque on iOS 26; the sheet itself uses a medium detent.
+struct LanternSheetChrome: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     func body(content: Content) -> some View {
         content
             .scrollContentBackground(.hidden)
-            .background(LanternWash().ignoresSafeArea())
-            .toolbarBackground(
-                reduceTransparency ? AnyShapeStyle(Color(white: 0.98)) : AnyShapeStyle(.ultraThinMaterial),
-                for: .navigationBar
-            )
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(.light, for: .navigationBar)
+            .modifier(LanternSheetFill(reduceTransparency: reduceTransparency))
+            .modifier(LanternToolbarChrome())
+    }
+}
+
+private struct LanternSheetFill: ViewModifier {
+    var reduceTransparency: Bool
+
+    func body(content: Content) -> some View {
+        if reduceTransparency {
+            content.background(Color(white: 0.98).ignoresSafeArea())
+        } else {
+            cleared(content)
+        }
+    }
+
+    @ViewBuilder
+    private func cleared(_ content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.containerBackground(.clear, for: .navigation)
+        } else {
+            content
+        }
+    }
+}
+
+/// iOS 26 keeps the system Liquid Glass sheet. Earlier systems use a material.
+struct LanternSheetPresentation: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        if reduceTransparency {
+            content.presentationBackground(Color(white: 0.98))
+        } else {
+            presented(content)
+        }
+    }
+
+    @ViewBuilder
+    private func presented(_ content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content
+        } else {
+            content.presentationBackground(.ultraThinMaterial)
+        }
     }
 }
 
 extension View {
+    func lanternGlass(cornerRadius: CGFloat = 22, interactive: Bool = false, legacyShadow: Bool = false) -> some View {
+        modifier(LanternGlassPlate(cornerRadius: cornerRadius, interactive: interactive, legacyShadow: legacyShadow))
+    }
+
     func glassCard() -> some View {
-        modifier(GlassCard())
+        lanternGlass(cornerRadius: 22, interactive: false, legacyShadow: true)
+    }
+
+    func lanternFieldGlass() -> some View {
+        modifier(LanternFieldGlass())
+    }
+
+    func lanternProminentButton() -> some View {
+        modifier(LanternProminentButton())
     }
 
     func lanternScreen() -> some View {
         modifier(LanternScreen())
+    }
+
+    func lanternSheet() -> some View {
+        modifier(LanternSheetChrome())
+    }
+
+    func lanternSheetPresentation() -> some View {
+        modifier(LanternSheetPresentation())
     }
 }

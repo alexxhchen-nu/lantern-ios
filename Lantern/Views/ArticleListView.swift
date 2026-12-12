@@ -51,30 +51,8 @@ struct ArticleListView: View {
     }
 
     private func articleList(_ feed: Feed) -> some View {
-        List {
-            if articles.isEmpty {
-                Text(unreadOnly ? "You're caught up." : "No articles yet.")
-                    .font(.body)
-                    .foregroundStyle(LanternColor.inkMuted)
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-            } else {
-                ForEach(articles) { article in
-                    NavigationLink(value: Route.article(article.stableID)) {
-                        ArticleRow(article: article)
-                    }
-                    .accessibilityIdentifier("article-row-\(article.title)")
-                    .accessibilityLabel("\(article.title), \(article.isRead ? "Read" : "Unread")")
-                    .listRowBackground(GlassRowBackground())
-                    .listRowSeparator(.hidden)
-                }
-            }
-        }
-        .listStyle(.plain)
-        .listRowSpacing(8)
-        .accessibilityIdentifier("article-list")
-        .refreshable {
-            await refresh(feed)
+        LanternGlassGroup {
+            articleRows(feed)
         }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -92,6 +70,39 @@ struct ArticleListView: View {
                     .accessibilityIdentifier("mark-all-read")
                 }
             }
+        }
+    }
+
+    private func articleRows(_ feed: Feed) -> some View {
+        List {
+            if articles.isEmpty {
+                Text(unreadOnly ? "You're caught up." : "No articles yet.")
+                    .font(.body)
+                    .foregroundStyle(LanternColor.inkMuted)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            } else {
+                ForEach(articles) { article in
+                    NavigationLink(value: Route.article(article.stableID)) {
+                        ArticleRow(article: article)
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .lanternGlass(cornerRadius: 16)
+                    }
+                    .accessibilityIdentifier("article-row-\(article.title)")
+                    .accessibilityLabel("\(article.title), \(article.isRead ? "Read" : "Unread")")
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                }
+            }
+        }
+        .listStyle(.plain)
+        .listRowSpacing(8)
+        .accessibilityIdentifier("article-list")
+        .refreshable {
+            await refresh(feed)
         }
     }
 

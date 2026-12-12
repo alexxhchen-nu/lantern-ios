@@ -8,6 +8,7 @@ struct AddFeedSheet: View {
     @State private var urlText = ""
     @State private var errorMessage: String?
     @State private var isWorking = false
+    @State private var detent = PresentationDetent.medium
 
     var body: some View {
         NavigationStack {
@@ -15,16 +16,22 @@ struct AddFeedSheet: View {
                 Text("Feed address")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(LanternColor.inkMuted)
-                TextField("https://example.com/feed.xml", text: $urlText)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .keyboardType(.URL)
-                    .textContentType(.URL)
-                    .submitLabel(.go)
-                    .padding(14)
-                    .background(Color.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .accessibilityIdentifier("feed-url-field")
-                    .onSubmit { Task { await add() } }
+                TextField(
+                    "",
+                    text: $urlText,
+                    prompt: Text("https://example.com/feed.xml").foregroundStyle(LanternColor.inkMuted)
+                )
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .keyboardType(.URL)
+                .textContentType(.URL)
+                .submitLabel(.go)
+                .padding(14)
+                .foregroundStyle(LanternColor.inkTitle, LanternColor.inkMuted)
+                .tint(LanternColor.inkMuted)
+                .lanternFieldGlass()
+                .accessibilityIdentifier("feed-url-field")
+                .onSubmit { Task { await add() } }
                 Text("Paste an RSS or Atom link.")
                     .font(.footnote)
                     .foregroundStyle(LanternColor.inkMuted)
@@ -46,7 +53,7 @@ struct AddFeedSheet: View {
                             .frame(maxWidth: .infinity)
                     }
                 }
-                .buttonStyle(.borderedProminent)
+                .lanternProminentButton()
                 .controlSize(.large)
                 .disabled(isWorking)
                 .accessibilityIdentifier("add-feed-confirm")
@@ -61,9 +68,10 @@ struct AddFeedSheet: View {
                         .accessibilityIdentifier("add-feed-cancel")
                 }
             }
-            .lanternScreen()
+            .lanternSheet()
         }
-        .presentationDetents([.large])
+        .presentationDetents([.medium, .large], selection: $detent)
+        .lanternSheetPresentation()
     }
 
     private func add() async {

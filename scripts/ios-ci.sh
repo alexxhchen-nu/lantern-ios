@@ -77,6 +77,7 @@ PY
 )"
 
 echo "Testing on ${DESTINATION}"
+set +e
 xcodebuild test \
   -project Lantern.xcodeproj \
   -scheme Lantern \
@@ -86,3 +87,15 @@ xcodebuild test \
   -resultBundlePath TestResults.xcresult \
   "${SIGNING[@]}" \
   | pretty
+test_status=${PIPESTATUS[0]}
+set -e
+
+# Screenshots are attached by LanternUITests.testCapturesMainScreens.
+# Export even when tests fail so the artifact is still uploaded.
+export_status=0
+bash scripts/export-screenshots.sh || export_status=$?
+
+if [[ "${test_status}" -ne 0 ]]; then
+  exit "${test_status}"
+fi
+exit "${export_status}"

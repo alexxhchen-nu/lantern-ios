@@ -40,40 +40,52 @@ struct FeedListView: View {
     private var emptyState: some View {
         VStack(spacing: 18) {
             Spacer()
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Your reading room is empty.")
-                    .font(.system(size: 28, weight: .medium, design: .serif))
-                    .foregroundStyle(LanternColor.inkTitle)
-                Text("Add a feed address to start reading.")
-                    .font(.body)
-                    .foregroundStyle(LanternColor.inkMuted)
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Your reading room is empty.")
+                        .font(.system(size: 28, weight: .medium, design: .serif))
+                        .foregroundStyle(LanternColor.inkTitle)
+                    Text("Add a feed address to start reading.")
+                        .font(.body)
+                        .foregroundStyle(LanternColor.inkMuted)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(22)
+                .glassCard()
                 Button("Add a feed") {
                     showingAdd = true
                 }
-                .buttonStyle(.borderedProminent)
+                .lanternProminentButton()
                 .controlSize(.large)
-                .padding(.top, 8)
                 .accessibilityIdentifier("add-feed-empty")
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(22)
-            .glassCard()
             .padding(.horizontal, 20)
             Spacer()
         }
     }
 
     private var feedList: some View {
+        LanternGlassGroup {
+            feedRows
+        }
+    }
+
+    private var feedRows: some View {
         List {
             Section {
                 ForEach(feeds) { feed in
                     NavigationLink(value: Route.feed(feed.id)) {
                         FeedRow(feed: feed)
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .lanternGlass(cornerRadius: 16)
                     }
                     .accessibilityIdentifier("feed-row-\(feed.title)")
                     .accessibilityLabel("\(feed.title), \(feed.unreadCount) unread")
-                    .listRowBackground(GlassRowBackground())
+                    .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button("Delete", role: .destructive) {
                             try? Library.delete(feed, context: modelContext)

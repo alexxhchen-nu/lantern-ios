@@ -2,6 +2,7 @@
 DerivedData/
 build/
 TestResults/
+screenshots/
 *.xcresult
 *.xcodeproj
 xcuserdata/
