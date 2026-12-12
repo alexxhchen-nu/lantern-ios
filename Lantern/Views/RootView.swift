@@ -17,6 +17,7 @@ struct RootView: View {
             }
         }
         .tint(LanternColor.primaryButton)
+        .background(LanternChromePainter())
         .onAppear { LanternFont.installAppearance() }
         .onReceive(NotificationCenter.default.publisher(for: UIContentSizeCategory.didChangeNotification)) { _ in
             LanternFont.installAppearance()

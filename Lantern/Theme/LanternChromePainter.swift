@@ -1,0 +1,102 @@
+import SwiftUI
+import UIKit
+
+/// iOS 26 draws large titles and the glass tab glyphs itself, and ignores the appearance proxy's ink color.
+/// This painter writes navy onto the live bars after SwiftUI lays them out, without adding a background.
+struct LanternChromePainter: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Painter {
+        Painter()
+    }
+
+    func updateUIViewController(_ painter: Painter, context: Context) {
+        painter.paint()
+    }
+
+    final class Painter: UIViewController {
+        override func viewDidLoad() {
+            super.viewDidLoad()
+            view.isUserInteractionEnabled = false
+            view.backgroundColor = .clear
+        }
+
+        override func viewDidLayoutSubviews() {
+            super.viewDidLayoutSubviews()
+            paint()
+        }
+
+        func paint() {
+            guard let window = view.window else { return }
+            let ink = LanternColor.uiColor(\.inkTitle).resolvedColor(with: traitCollection)
+            let muted = LanternColor.uiColor(\.inkMuted).resolvedColor(with: traitCollection)
+            visit(window, ink: ink, muted: muted)
+        }
+
+        private func visit(_ view: UIView, ink: UIColor, muted: UIColor) {
+            if let bar = view as? UINavigationBar {
+                apply(bar, ink: ink)
+            }
+            if let tab = view as? UITabBar {
+                tab.tintColor = ink
+                tab.unselectedItemTintColor = ink
+            }
+            if let label = view as? UILabel, shouldPaint(label) {
+                label.textColor = ink
+            }
+            if let image = view as? UIImageView, isChromeGlyph(image) {
+                image.image = image.image?.withRenderingMode(.alwaysTemplate)
+                image.tintColor = ink
+            }
+            if let field = view as? UITextField {
+                field.tintColor = ink
+                field.textColor = ink
+                if let placeholder = field.placeholder, !placeholder.isEmpty {
+                    let font = field.font ?? UIFont(name: LanternFontName.calSansSemiBold, size: 17) ?? .systemFont(ofSize: 17)
+                    field.attributedPlaceholder = NSAttributedString(
+                        string: placeholder,
+                        attributes: [.foregroundColor: muted, .font: font]
+                    )
+                }
+            }
+            for subview in view.subviews {
+                visit(subview, ink: ink, muted: muted)
+            }
+        }
+
+        private func apply(_ bar: UINavigationBar, ink: UIColor) {
+            let largeBase = UIFont(name: LanternFontName.calSansSemiBold, size: 34) ?? .systemFont(ofSize: 34)
+            let inlineBase = UIFont(name: LanternFontName.calSansSemiBold, size: 17) ?? .systemFont(ofSize: 17)
+            let large = UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: largeBase)
+            let inline = UIFontMetrics(forTextStyle: .headline).scaledFont(for: inlineBase)
+            let appearance = UINavigationBarAppearance()
+            appearance.configureWithTransparentBackground()
+            appearance.largeTitleTextAttributes = [.font: large, .foregroundColor: ink]
+            appearance.titleTextAttributes = [.font: inline, .foregroundColor: ink]
+            bar.standardAppearance = appearance
+            bar.scrollEdgeAppearance = appearance
+            bar.compactAppearance = appearance
+            bar.compactScrollEdgeAppearance = appearance
+            bar.tintColor = ink
+        }
+
+        private func shouldPaint(_ label: UILabel) -> Bool {
+            if label.font.pointSize >= 26 { return true }
+            var ancestor: UIView? = label.superview
+            while let current = ancestor {
+                if current is UINavigationBar || current is UITabBar { return true }
+                ancestor = current.superview
+            }
+            return false
+        }
+
+        private func isChromeGlyph(_ image: UIImageView) -> Bool {
+            var ancestor: UIView? = image
+            while let current = ancestor {
+                if current is UITabBar { return true }
+                let name = current.accessibilityLabel ?? ""
+                if name == "Search" || name == "Feeds" || name == "Starred" { return true }
+                ancestor = current.superview
+            }
+            return false
+        }
+    }
+}
