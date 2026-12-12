@@ -62,7 +62,7 @@ final class LanternUITests: XCTestCase {
         let gone = app.descendants(matching: .any)["article-row-Frosted morning"]
         XCTAssertFalse(gone.waitForExistence(timeout: 3))
 
-        goBack(app, title: "Lantern")
+        goBack(app, title: "Feeds")
         openTab("Starred", in: app)
 
         let row = waitFor("article-row-Frosted morning", in: app)
@@ -98,7 +98,7 @@ final class LanternUITests: XCTestCase {
         waitForExpectations(timeout: 8)
 
         goBack(app, title: "Lantern Notes")
-        goBack(app, title: "Lantern")
+        goBack(app, title: "Feeds")
 
         let add = waitFor("add-feed", in: app)
         XCTAssertTrue(add.waitForExistence(timeout: 8))

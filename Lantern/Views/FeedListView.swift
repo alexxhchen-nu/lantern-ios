@@ -23,7 +23,7 @@ struct FeedListView: View {
                 feedList
             }
         }
-        .navigationTitle("Lantern")
+        .navigationTitle("Feeds")
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
