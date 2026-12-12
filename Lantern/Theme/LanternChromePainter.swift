@@ -65,6 +65,9 @@ struct LanternChromePainter: UIViewControllerRepresentable {
                 if name.contains("search") || name == "feeds" || name == "starred" {
                     button.tintColor = ink
                     button.setTitleColor(ink, for: .normal)
+                    if let image = button.image(for: .normal) {
+                        button.setImage(image.withRenderingMode(.alwaysTemplate), for: .normal)
+                    }
                 }
             }
             if let image = view as? UIImageView, isChromeGlyph(image) {
@@ -117,11 +120,14 @@ struct LanternChromePainter: UIViewControllerRepresentable {
             var ancestor: UIView? = image
             while let current = ancestor {
                 if current is UITabBar { return true }
-                let name = current.accessibilityLabel ?? ""
-                if name == "Search" || name == "Feeds" || name == "Starred" { return true }
+                let name = (current.accessibilityLabel ?? "").lowercased()
+                if name.contains("search") || name == "feeds" || name == "starred" { return true }
                 ancestor = current.superview
             }
-            return false
+            guard let window = image.window else { return false }
+            let frame = image.convert(image.bounds, to: window)
+            let small = frame.width < 44 && frame.height < 44 && frame.width > 4
+            return small && frame.midY > window.bounds.height * 0.82
         }
     }
 }
