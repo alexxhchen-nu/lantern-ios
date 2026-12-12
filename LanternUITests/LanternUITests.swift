@@ -65,10 +65,7 @@ final class LanternUITests: XCTestCase {
         goBack(app, title: "Feeds")
         openTab("Starred", in: app)
 
-        let row = waitFor("article-row-Frosted morning", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 8))
-        expectation(for: NSPredicate(format: "label CONTAINS %@", "Starred"), evaluatedWith: row)
-        waitForExpectations(timeout: 8)
+        XCTAssertTrue(rowLabelContains("Starred", identifier: "article-row-Frosted morning", in: app, timeout: 12))
     }
 
     func testCapturesMainScreens() throws {
