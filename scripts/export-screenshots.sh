@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pull the four UI-test screenshots out of the xcresult bundle and
+# Pull the UI-test screenshots out of the xcresult bundle and
 # write them to screenshots/ with stable names.
 set -euo pipefail
 
@@ -38,6 +38,8 @@ expected = [
     "02-article-list",
     "03-reader",
     "04-add-feed",
+    "05-starred",
+    "06-search",
 ]
 
 def is_png(path):
