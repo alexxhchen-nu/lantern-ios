@@ -118,7 +118,7 @@ struct ArticleListView: View {
         .padding(.vertical, 4)
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
-        .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 8, trailing: 20))
+        .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 14, trailing: 20))
     }
 
     private func refresh(_ feed: Feed) async {

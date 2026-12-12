@@ -66,6 +66,7 @@ struct ArticleReaderView: View {
                 .accessibilityIdentifier("reader-back")
                 .accessibilityLabel("Back")
                 .tint(LanternColor.inkTitle)
+                .shadow(color: Color.black.opacity(0.14), radius: 6, y: 2)
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 shareButton(article)
@@ -129,12 +130,14 @@ struct ArticleReaderView: View {
             }
             .accessibilityLabel("Share")
             .tint(LanternColor.inkTitle)
+            .shadow(color: Color.black.opacity(0.14), radius: 6, y: 2)
         } else {
             ShareLink(item: article.title) {
                 Image(systemName: "square.and.arrow.up")
             }
             .accessibilityLabel("Share")
             .tint(LanternColor.inkTitle)
+            .shadow(color: Color.black.opacity(0.14), radius: 6, y: 2)
         }
     }
 
@@ -154,6 +157,7 @@ struct ArticleReaderView: View {
         .accessibilityIdentifier("reader-more")
         .accessibilityLabel("More")
         .tint(LanternColor.inkTitle)
+        .shadow(color: Color.black.opacity(0.14), radius: 6, y: 2)
     }
 
     private func originalURL(_ article: Article) -> URL? {
