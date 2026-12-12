@@ -41,11 +41,14 @@ struct ArticleReaderView: View {
                 EditorialBody(text: body)
                 if let url = originalURL(article) {
                     EditorialRule()
-                    Link("Open original", destination: url)
-                        .font(.system(size: 16, weight: .semibold, design: .serif))
-                        .foregroundStyle(LanternColor.accent)
-                        .frame(maxWidth: .infinity)
-                        .accessibilityIdentifier("open-original")
+                    HStack(alignment: .firstTextBaseline, spacing: 0) {
+                        Link("Open original", destination: url)
+                            .font(LanternFont.label(16, relativeTo: .callout))
+                            .foregroundStyle(LanternColor.accent)
+                            .multilineTextAlignment(.leading)
+                            .accessibilityIdentifier("open-original")
+                        Spacer(minLength: 0)
+                    }
                 }
             }
             .padding(.horizontal, 24)
@@ -78,38 +81,39 @@ struct ArticleReaderView: View {
     }
 
     private func header(_ article: Article, body: String) -> some View {
-        VStack(spacing: 14) {
+        VStack(alignment: .leading, spacing: 14) {
             if let source = article.feed?.title.trimmingCharacters(in: .whitespacesAndNewlines), !source.isEmpty {
                 Text(source)
-                    .font(.system(size: 12, weight: .semibold, design: .serif))
+                    .font(LanternFont.label(12, relativeTo: .caption))
                     .tracking(1.6)
                     .textCase(.uppercase)
                     .foregroundStyle(LanternColor.accent)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             Text(article.title)
-                .font(.system(size: 34, weight: .medium, design: .serif))
+                .font(LanternFont.displayMedium(34, relativeTo: .largeTitle))
                 .foregroundStyle(LanternColor.inkTitle)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("article-title")
             if let dek = ArticleText.dek(of: article, body: body) {
                 Text(dek)
-                    .font(.system(size: 18, weight: .regular, design: .serif).italic())
+                    .font(LanternFont.bodyItalic(18, relativeTo: .title3))
                     .foregroundStyle(LanternColor.inkBody)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text(byline(article, body: body))
-                .font(.system(size: 14, weight: .bold, design: .serif))
+                .font(LanternFont.byline(14, relativeTo: .subheadline))
                 .foregroundStyle(LanternColor.inkTitle)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func byline(_ article: Article, body: String) -> String {
@@ -245,14 +249,12 @@ private struct EditorialBody: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            if let first = paragraphs.first {
-                DropCapParagraph(text: first)
-            }
-            ForEach(Array(paragraphs.dropFirst().enumerated()), id: \.offset) { _, paragraph in
+            ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, paragraph in
                 Text(paragraph)
-                    .font(.system(size: 19, weight: .regular, design: .serif))
+                    .font(LanternFont.body(19, relativeTo: .body))
                     .foregroundStyle(LanternColor.inkBody)
                     .lineSpacing(6)
+                    .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -261,34 +263,5 @@ private struct EditorialBody: View {
         .accessibilityLabel(text)
         .accessibilityAddTraits(.isStaticText)
         .accessibilityIdentifier("article-body")
-    }
-}
-
-private struct DropCapParagraph: View {
-    let text: String
-
-    var body: some View {
-        if let first = text.first, text.count > 1 {
-            let rest = String(text.dropFirst())
-            HStack(alignment: .top, spacing: 8) {
-                Text(String(first))
-                    .font(.system(size: 62, weight: .regular, design: .serif))
-                    .foregroundStyle(LanternColor.inkTitle)
-                    .fixedSize()
-                    .accessibilityHidden(true)
-                Text(rest)
-                    .font(.system(size: 19, weight: .regular, design: .serif))
-                    .foregroundStyle(LanternColor.inkBody)
-                    .lineSpacing(6)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        } else {
-            Text(text)
-                .font(.system(size: 19, weight: .regular, design: .serif))
-                .foregroundStyle(LanternColor.inkBody)
-                .lineSpacing(6)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
     }
 }

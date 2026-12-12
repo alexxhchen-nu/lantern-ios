@@ -36,9 +36,9 @@ final class LanternUITests: XCTestCase {
         dismissReaderMenu(in: app)
         goBack(app, title: "Lantern Notes")
 
-        let row = waitFor("article-row-Frosted morning", in: app)
-        expectation(for: unread, evaluatedWith: row)
-        waitForExpectations(timeout: 8)
+        let list = waitFor("article-list", in: app)
+        XCTAssertTrue(list.waitForExistence(timeout: 8))
+        XCTAssertTrue(rowLabelContains("Unread", identifier: "article-row-Frosted morning", in: app, timeout: 12))
     }
 
     func testStarArchiveAndStarredTab() throws {
@@ -62,7 +62,7 @@ final class LanternUITests: XCTestCase {
         let gone = app.descendants(matching: .any)["article-row-Frosted morning"]
         XCTAssertFalse(gone.waitForExistence(timeout: 3))
 
-        goBack(app, title: "Lantern")
+        goBack(app, title: "Feeds")
         openTab("Starred", in: app)
 
         let row = waitFor("article-row-Frosted morning", in: app)
@@ -98,7 +98,7 @@ final class LanternUITests: XCTestCase {
         waitForExpectations(timeout: 8)
 
         goBack(app, title: "Lantern Notes")
-        goBack(app, title: "Lantern")
+        goBack(app, title: "Feeds")
 
         let add = waitFor("add-feed", in: app)
         XCTAssertTrue(add.waitForExistence(timeout: 8))
@@ -248,10 +248,29 @@ final class LanternUITests: XCTestCase {
     }
 
     private func dismissReaderMenu(in app: XCUIApplication) {
-        let title = app.staticTexts["article-title"]
-        if title.exists {
-            title.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5)).tap()
+        let body = app.staticTexts["article-body"]
+        if body.waitForExistence(timeout: 2) {
+            body.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.35)).tap()
         }
+        let deadline = Date().addingTimeInterval(3)
+        while Date() < deadline && (app.buttons["Mark read"].exists || app.buttons["Mark unread"].exists) {
+            if body.exists {
+                body.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.7)).tap()
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        }
+    }
+
+    private func rowLabelContains(_ needle: String, identifier: String, in app: XCUIApplication, timeout: TimeInterval) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            let row = app.descendants(matching: .any)[identifier]
+            if row.exists, row.label.contains(needle) {
+                return true
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        }
+        return false
     }
 
     private func goBack(_ app: XCUIApplication, title: String) {
@@ -263,6 +282,12 @@ final class LanternUITests: XCTestCase {
         let custom = app.buttons["reader-back"]
         if custom.waitForExistence(timeout: 2) {
             tap(custom)
+            if app.buttons["Mark read"].exists || app.buttons["Mark unread"].exists {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+                if custom.isHittable {
+                    tap(custom)
+                }
+            }
             return
         }
         let back = app.navigationBars.buttons.element(boundBy: 0)

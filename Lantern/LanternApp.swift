@@ -18,6 +18,7 @@ struct LanternApp: App {
         if uiTesting {
             UIView.setAnimationsEnabled(false)
         }
+        LanternFont.installAppearance()
         let configuration = ModelConfiguration(
             uiTesting || unitTesting ? "memory" : "library",
             isStoredInMemoryOnly: uiTesting || unitTesting,
@@ -38,8 +39,20 @@ struct LanternApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .preferredColorScheme(.light)
+                .modifier(LanternUITestingStyle())
         }
         .modelContainer(container)
+    }
+}
+
+/// UI tests lock light mode so the screenshot artifact shows the Editorial source palette.
+/// A normal launch follows the system, including the derived dark palette.
+private struct LanternUITestingStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        if ProcessInfo.processInfo.arguments.contains(LaunchArguments.uiTesting) {
+            content.preferredColorScheme(.light)
+        } else {
+            content
+        }
     }
 }

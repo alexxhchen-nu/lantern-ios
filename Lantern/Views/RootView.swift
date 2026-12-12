@@ -1,4 +1,6 @@
+import Combine
 import SwiftUI
+import UIKit
 
 enum Route: Hashable {
     case feed(UUID)
@@ -15,6 +17,10 @@ struct RootView: View {
             }
         }
         .tint(LanternColor.primaryButton)
+        .onAppear { LanternFont.installAppearance() }
+        .onReceive(NotificationCenter.default.publisher(for: UIContentSizeCategory.didChangeNotification)) { _ in
+            LanternFont.installAppearance()
+        }
     }
 
     /// iOS 26 draws this TabView as a floating Liquid Glass capsule.
