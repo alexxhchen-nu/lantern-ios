@@ -24,7 +24,12 @@ struct FeedListView: View {
             }
         }
         .navigationTitle("Feeds")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -84,6 +89,10 @@ struct FeedListView: View {
 
     private var feedRows: some View {
         List {
+            LanternLargeTitle(title: "Feeds")
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 16))
             scopeRow
             if visibleFeeds.isEmpty {
                 Text("You're caught up.")

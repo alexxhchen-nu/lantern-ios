@@ -1,6 +1,19 @@
 import SwiftUI
 import UIKit
 
+/// Large screen title drawn in navy. The system large title stays black on iOS 26, so screens use this instead.
+struct LanternLargeTitle: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .font(LanternFont.text(34, relativeTo: .largeTitle))
+            .foregroundStyle(LanternColor.inkTitle)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
 /// iOS 26 draws large titles and the glass tab glyphs itself, and ignores the appearance proxy's ink color.
 /// This painter writes navy onto the live bars after SwiftUI lays them out, without adding a background.
 struct LanternChromePainter: UIViewControllerRepresentable {
@@ -41,6 +54,18 @@ struct LanternChromePainter: UIViewControllerRepresentable {
             }
             if let label = view as? UILabel, shouldPaint(label) {
                 label.textColor = ink
+                if let text = label.attributedText, text.length > 0 {
+                    let colored = NSMutableAttributedString(attributedString: text)
+                    colored.addAttribute(.foregroundColor, value: ink, range: NSRange(location: 0, length: colored.length))
+                    label.attributedText = colored
+                }
+            }
+            if let button = view as? UIButton {
+                let name = (button.accessibilityLabel ?? "").lowercased()
+                if name.contains("search") || name == "feeds" || name == "starred" {
+                    button.tintColor = ink
+                    button.setTitleColor(ink, for: .normal)
+                }
             }
             if let image = view as? UIImageView, isChromeGlyph(image) {
                 image.image = image.image?.withRenderingMode(.alwaysTemplate)

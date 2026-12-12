@@ -29,14 +29,23 @@ struct RootView: View {
     @available(iOS 26, *)
     private var glassTabs: some View {
         TabView {
-            Tab("Feeds", systemImage: "dot.radiowaves.up.forward") {
+            Tab {
                 FeedsRoot()
+            } label: {
+                Label("Feeds", systemImage: "dot.radiowaves.up.forward")
+                    .foregroundStyle(LanternColor.inkTitle)
             }
-            Tab("Starred", systemImage: "star") {
+            Tab {
                 StarredRoot()
+            } label: {
+                Label("Starred", systemImage: "star")
+                    .foregroundStyle(LanternColor.inkTitle)
             }
-            Tab("Search", systemImage: "magnifyingglass", role: .search) {
+            Tab(role: .search) {
                 SearchRoot()
+            } label: {
+                Label("Search", systemImage: "magnifyingglass")
+                    .foregroundStyle(LanternColor.inkTitle)
             }
         }
     }
@@ -97,7 +106,12 @@ struct SearchRoot: View {
         NavigationStack {
             SearchListView(query: query)
                 .navigationTitle("Search")
-                .navigationBarTitleDisplayMode(.large)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .principal) {
+                        Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
+                    }
+                }
                 .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Titles and excerpts")
                 .navigationDestination(for: Route.self) { LibraryDestination(route: $0) }
                 .lanternScreen()

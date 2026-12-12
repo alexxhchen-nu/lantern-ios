@@ -15,6 +15,10 @@ struct SearchListView: View {
 
     var body: some View {
         List {
+            LanternLargeTitle(title: "Search")
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 16))
             if trimmedQuery.isEmpty {
                 Text("Search titles and excerpts.")
                     .font(LanternFont.body(17, relativeTo: .body))

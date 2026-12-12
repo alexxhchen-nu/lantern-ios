@@ -28,7 +28,12 @@ struct ArticleListView: View {
             }
         }
         .navigationTitle(feed?.title ?? "Articles")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
+            }
+        }
         .lanternScreen()
         .alert("Couldn't refresh", isPresented: errorIsPresented) {
             Button("OK", role: .cancel) {}
@@ -66,6 +71,10 @@ struct ArticleListView: View {
 
     private func articleRows(_ feed: Feed) -> some View {
         List {
+            LanternLargeTitle(title: feed.title)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 16))
             scopeRow(feed)
             if articles.isEmpty {
                 Text(unreadOnly ? "You're caught up." : "No articles yet.")
