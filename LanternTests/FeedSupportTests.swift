@@ -37,7 +37,9 @@ final class ArticleMergerTests: XCTestCase {
             summary: "old",
             contentHTML: "old",
             publishedAt: now,
-            isRead: true
+            isRead: true,
+            isStarred: true,
+            isArchived: true
         )
         let kept = ParsedItem(
             title: "New title",
@@ -73,9 +75,13 @@ final class ArticleMergerTests: XCTestCase {
         let updated = merged.first { $0.stableID == existingID }
         XCTAssertEqual(updated?.title, "New title")
         XCTAssertEqual(updated?.isRead, true)
+        XCTAssertEqual(updated?.isStarred, true)
+        XCTAssertEqual(updated?.isArchived, true)
         XCTAssertEqual(updated?.publishedAt, now.addingTimeInterval(10))
         let fresh = merged.first { $0.title == "Fresh" }
         XCTAssertEqual(fresh?.isRead, false)
+        XCTAssertEqual(fresh?.isStarred, false)
+        XCTAssertEqual(fresh?.isArchived, false)
         XCTAssertTrue(merged.contains { $0.stableID == "orphan" })
         XCTAssertEqual(merged.map(\.title), ["Fresh", "New title", "Kept"])
     }

@@ -9,6 +9,8 @@ struct ArticleSnapshot: Equatable {
     var contentHTML: String
     var publishedAt: Date
     var isRead: Bool
+    var isStarred: Bool = false
+    var isArchived: Bool = false
 }
 
 enum ArticleMerger {
@@ -50,7 +52,9 @@ enum ArticleMerger {
                     summary: item.summary,
                     contentHTML: item.contentHTML,
                     publishedAt: item.publishedAt ?? now,
-                    isRead: false
+                    isRead: false,
+                    isStarred: false,
+                    isArchived: false
                 )
             }
         }

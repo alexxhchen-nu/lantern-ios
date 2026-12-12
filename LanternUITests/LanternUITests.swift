@@ -41,6 +41,36 @@ final class LanternUITests: XCTestCase {
         waitForExpectations(timeout: 8)
     }
 
+    func testStarArchiveAndStarredTab() throws {
+        let app = launch()
+        openSeedArticle(app)
+
+        let star = waitFor("star-article", in: app)
+        XCTAssertTrue(star.waitForExistence(timeout: 8))
+        expectation(for: NSPredicate(format: "label == %@", "Star"), evaluatedWith: star)
+        waitForExpectations(timeout: 8)
+        tap(star)
+
+        let unstar = waitFor("star-article", in: app)
+        expectation(for: NSPredicate(format: "label == %@", "Unstar"), evaluatedWith: unstar)
+        waitForExpectations(timeout: 8)
+
+        tap(waitFor("archive-article", in: app))
+
+        let list = waitFor("article-list", in: app)
+        XCTAssertTrue(list.waitForExistence(timeout: 8))
+        let gone = app.descendants(matching: .any)["article-row-Frosted morning"]
+        XCTAssertFalse(gone.waitForExistence(timeout: 3))
+
+        goBack(app, title: "Lantern")
+        openTab("Starred", in: app)
+
+        let row = waitFor("article-row-Frosted morning", in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 8))
+        expectation(for: NSPredicate(format: "label CONTAINS %@", "Starred"), evaluatedWith: row)
+        waitForExpectations(timeout: 8)
+    }
+
     func testCapturesMainScreens() throws {
         let app = launch()
 
@@ -57,7 +87,15 @@ final class LanternUITests: XCTestCase {
         let title = waitFor("article-title", in: app)
         XCTAssertTrue(title.waitForExistence(timeout: 8))
         XCTAssertEqual(title.label, "Frosted morning")
+        let star = waitFor("star-article", in: app)
+        XCTAssertTrue(star.waitForExistence(timeout: 8))
+        let archive = waitFor("archive-article", in: app)
+        XCTAssertTrue(archive.waitForExistence(timeout: 8))
         capture("03-reader")
+        tap(star)
+        let unstar = waitFor("star-article", in: app)
+        expectation(for: NSPredicate(format: "label == %@", "Unstar"), evaluatedWith: unstar)
+        waitForExpectations(timeout: 8)
 
         goBack(app, title: "Lantern Notes")
         goBack(app, title: "Lantern")
@@ -68,6 +106,26 @@ final class LanternUITests: XCTestCase {
         let field = app.textFields["feed-url-field"]
         XCTAssertTrue(field.waitForExistence(timeout: 8))
         capture("04-add-feed")
+        tap(waitFor("add-feed-cancel", in: app))
+
+        openTab("Starred", in: app)
+        let starred = waitFor("article-row-Frosted morning", in: app)
+        XCTAssertTrue(starred.waitForExistence(timeout: 8))
+        capture("05-starred")
+
+        openTab("Search", in: app)
+        let search = searchField(in: app)
+        XCTAssertTrue(search.waitForExistence(timeout: 8))
+        tap(search)
+        search.typeText("Frosted")
+        let submit = app.keyboards.buttons["Search"]
+        if submit.waitForExistence(timeout: 2) {
+            tap(submit)
+        }
+        let result = waitFor("article-row-Frosted morning", in: app)
+        XCTAssertTrue(result.waitForExistence(timeout: 8))
+        RunLoop.current.run(until: Date().addingTimeInterval(0.8))
+        capture("06-search")
     }
 
     func testAddSheetRejectsANonURL() throws {
@@ -123,6 +181,47 @@ final class LanternUITests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+
+    private func openSeedArticle(_ app: XCUIApplication) {
+        let feed = waitFor("feed-row-Lantern Notes", in: app)
+        XCTAssertTrue(feed.waitForExistence(timeout: 20))
+        tap(feed)
+        let article = waitFor("article-row-Frosted morning", in: app)
+        XCTAssertTrue(article.waitForExistence(timeout: 8))
+        tap(article)
+        XCTAssertTrue(waitFor("article-title", in: app).waitForExistence(timeout: 8))
+    }
+
+    private func openTab(_ name: String, in app: XCUIApplication) {
+        let inBar = app.tabBars.buttons[name]
+        if inBar.waitForExistence(timeout: 4) {
+            tap(inBar)
+            return
+        }
+        let button = app.buttons[name]
+        XCTAssertTrue(button.waitForExistence(timeout: 4))
+        tap(button)
+    }
+
+    private func searchField(in app: XCUIApplication) -> XCUIElement {
+        let deadline = Date().addingTimeInterval(8)
+        while Date() < deadline {
+            let candidates = [
+                app.searchFields["Titles and excerpts"],
+                app.searchFields["Search"],
+                app.textFields["Titles and excerpts"],
+                app.searchFields.firstMatch
+            ]
+            if let match = candidates.first(where: { $0.exists && $0.isHittable }) {
+                return match
+            }
+            if let match = candidates.first(where: \.exists) {
+                return match
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return app.searchFields.firstMatch
     }
 
     private func openReadToggle(in app: XCUIApplication) -> XCUIElement {

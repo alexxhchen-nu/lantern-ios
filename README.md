@@ -2,15 +2,18 @@
 
 Lantern is a native iPhone RSS reader. This repository is the first iOS version: a small, on-device app. You subscribe to a feed by URL, Lantern fetches and parses RSS or Atom, and read state stays on the phone. There is no account and no server.
 
-The visual language follows the [Lantern prototype](https://github.com/alexxhchen-nu/lantern): a cool paper wash, ink text, and a serif article face. On iOS 26 the frosted panes are system Liquid Glass (navigation bar, sheet, `.glassEffect` plates, and `.glassProminent` actions). iOS 17 through 25 keep a material blur. The product research in that repo is what kept this version small. Sync, RSSHub, OPML, starring, folders, and theme controls belong to later versions.
+The visual language follows the [Lantern prototype](https://github.com/alexxhchen-nu/lantern): a plain white page, ink text, and a serif article face. On iOS 26 the frosted panes are system Liquid Glass (navigation bar, tab bar, sheet, `.glassEffect` plates, and `.glassProminent` actions). iOS 17 through 25 keep a material blur and a standard tab bar. The product research in that repo is what kept this version small. Sync, RSSHub, OPML, folders, and theme controls belong to later versions.
 
 ## What v1 does
 
 - Add a feed from an `http` or `https` address
 - Fetch the feed on device and parse RSS 2.0 and Atom
 - Browse feeds, then articles, then read one article
-- Mark an article read when you open it, mark it unread again, mark a whole feed read, and hide read articles
-- Pull to refresh a feed. Articles you have already read stay read
+- Mark an article read when you open it, mark it unread again, mark a whole feed read, and hide read articles. Unread rows carry a small accent dot at the leading edge
+- Star an article or archive it. Archived articles leave the feed and search lists. Starred articles from every feed stay on the Starred tab, including ones you have archived
+- Search article titles and excerpts across feeds
+- Switch between Feeds, Starred, and Search. On iOS 26 the tab bar is the system Liquid Glass capsule, and Search uses the search tab role
+- Pull to refresh a feed. Articles you have already read, starred, or archived stay that way
 - Save the library with SwiftData
 
 ## Project layout
@@ -33,7 +36,7 @@ The runner is `macos-26` (arm64, the image behind `macos-latest` in [actions/run
 
 The build and the tests pass `CODE_SIGNING_ALLOWED=NO`. The workflow does not use a certificate, a provisioning profile, or any GitHub secret.
 
-The UI test `testCapturesMainScreens` attaches simulator screenshots of the feed list, the article list, the reader, and the add-feed sheet. The job exports those images and uploads them as the `liquid-glass-screenshots` artifact.
+The UI test `testCapturesMainScreens` attaches simulator screenshots of the feed list, the article list, the reader, the add-feed sheet, the Starred tab, and the Search tab. The job exports those images and uploads them as the `liquid-glass-screenshots` artifact.
 
 ## TestFlight later
 
@@ -46,9 +49,9 @@ Simulator builds are enough for this phase. A TestFlight or App Store build will
 
 ## Decisions
 
-- **Light only.** The clickable prototype is light-only, so v1 locks the appearance to light. On iOS 26, bars and the add-feed sheet use system Liquid Glass, list and reader plates use `glassEffect`, and primary buttons use `glassProminent`. Earlier systems keep `ultraThinMaterial`. `Reduce Transparency` swaps those surfaces for opaque white.
+- **Light only.** The clickable prototype is light-only, so v1 locks the appearance to light. On iOS 26, navigation bars, the floating tab bar, and the add-feed sheet use system Liquid Glass, and primary buttons use `glassProminent`. Earlier systems keep `ultraThinMaterial` and a standard tab bar. `Reduce Transparency` swaps those surfaces for opaque white.
 - **English interface.** Strings are English so the simulator UI test is stable on the GitHub runner. Chinese copy from the prototype is not in this version.
 - **Plain-text reader.** Article HTML is turned into text. Scripts and styles are dropped. Images, embedded players, and a web view are not in v1.
 - **Direct fetch.** The phone requests the feed URL itself. There is no proxy, no conditional GET, and no RSSHub rewriting. `http` feeds are allowed (`NSAllowsArbitraryLoads`) because many feeds are still not HTTPS.
-- **Identity.** An article id is SHA-256 of the feed id plus its guid, or the link when there is no guid. Refresh updates the text and keeps `isRead`.
-- **Left out of v1**, on purpose: accounts, sync, OPML import and export, folders, starring, search, JSON Feed, RDF, full-text extraction, custom CSS, and the prototype's keyboard shortcuts.
+- **Identity.** An article id is SHA-256 of the feed id plus its guid, or the link when there is no guid. Refresh updates the text and keeps `isRead`, `isStarred`, and `isArchived`.
+- **Left out of v1**, on purpose: accounts, sync, OPML import and export, folders, JSON Feed, RDF, full-text extraction, custom CSS, and the prototype's keyboard shortcuts.

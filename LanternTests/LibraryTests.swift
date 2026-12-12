@@ -34,6 +34,8 @@ final class LibraryTests: XCTestCase {
         let stored = try context.fetch(FetchDescriptor<Article>())
         XCTAssertEqual(stored.count, 1)
         stored[0].isRead = true
+        stored[0].isStarred = true
+        stored[0].isArchived = true
         try context.save()
 
         try await Library.refresh(feed: feed, context: context, fetcher: fetcher, now: now.addingTimeInterval(60))
@@ -41,8 +43,12 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(articles.count, 2)
         let original = try XCTUnwrap(articles.first { $0.title == "Hello again" })
         XCTAssertTrue(original.isRead)
+        XCTAssertTrue(original.isStarred)
+        XCTAssertTrue(original.isArchived)
         let added = try XCTUnwrap(articles.first { $0.title == "Second story" })
         XCTAssertFalse(added.isRead)
+        XCTAssertFalse(added.isStarred)
+        XCTAssertFalse(added.isArchived)
     }
 
     func testDuplicateURLIsRejected() async throws {

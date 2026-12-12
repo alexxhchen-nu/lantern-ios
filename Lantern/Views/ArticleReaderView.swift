@@ -27,9 +27,8 @@ struct ArticleReaderView: View {
         .onAppear {
             guard !didMarkOnOpen else { return }
             didMarkOnOpen = true
-            guard let article, !article.isRead else { return }
-            article.isRead = true
-            try? modelContext.save()
+            guard let article else { return }
+            try? Library.markReadOnOpen(article, context: modelContext)
         }
     }
 
@@ -51,8 +50,11 @@ struct ArticleReaderView: View {
             }
             .padding(.horizontal, 24)
             .padding(.top, 8)
-            .padding(.bottom, 32)
+            .padding(.bottom, 24)
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 12) {
+            readerActions(article)
         }
         .navigationBarBackButtonHidden(true)
         .toolbar {
@@ -144,8 +146,7 @@ struct ArticleReaderView: View {
     private func moreButton(_ article: Article) -> some View {
         Menu {
             Button(article.isRead ? "Mark unread" : "Mark read") {
-                article.isRead.toggle()
-                try? modelContext.save()
+                try? Library.toggleRead(article, context: modelContext)
             }
             .accessibilityIdentifier("toggle-read")
             if let url = originalURL(article) {
@@ -158,6 +159,38 @@ struct ArticleReaderView: View {
         .accessibilityLabel("More")
         .tint(LanternColor.inkTitle)
         .shadow(color: Color.black.opacity(0.14), radius: 6, y: 2)
+    }
+
+    private func readerActions(_ article: Article) -> some View {
+        HStack(spacing: 10) {
+            Spacer(minLength: 0)
+            Button {
+                try? Library.toggleStar(article, context: modelContext)
+            } label: {
+                Image(systemName: article.isStarred ? "star.fill" : "star")
+                    .font(.body.weight(.semibold))
+                    .frame(width: 22, height: 22)
+            }
+            .tint(article.isStarred ? LanternColor.star : LanternColor.inkTitle)
+            .modifier(LanternRoundToolbarButton())
+            .accessibilityLabel(article.isStarred ? "Unstar" : "Star")
+            .accessibilityIdentifier("star-article")
+
+            Button {
+                try? Library.archive(article, context: modelContext)
+                dismiss()
+            } label: {
+                Image(systemName: "archivebox")
+                    .font(.body.weight(.semibold))
+                    .frame(width: 22, height: 22)
+            }
+            .tint(LanternColor.inkTitle)
+            .modifier(LanternRoundToolbarButton())
+            .accessibilityLabel("Archive")
+            .accessibilityIdentifier("archive-article")
+        }
+        .padding(.trailing, 20)
+        .padding(.bottom, 4)
     }
 
     private func originalURL(_ article: Article) -> URL? {

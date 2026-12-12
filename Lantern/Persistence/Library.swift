@@ -77,9 +77,30 @@ enum Library {
     }
 
     static func markAllRead(_ feed: Feed, context: ModelContext) throws {
-        for article in feed.articles where !article.isRead {
+        for article in feed.articles where !article.isRead && !article.isArchived {
             article.isRead = true
         }
+        try context.save()
+    }
+
+    static func markReadOnOpen(_ article: Article, context: ModelContext) throws {
+        guard !article.isRead else { return }
+        article.isRead = true
+        try context.save()
+    }
+
+    static func toggleRead(_ article: Article, context: ModelContext) throws {
+        article.isRead.toggle()
+        try context.save()
+    }
+
+    static func toggleStar(_ article: Article, context: ModelContext) throws {
+        article.isStarred.toggle()
+        try context.save()
+    }
+
+    static func archive(_ article: Article, context: ModelContext) throws {
+        article.isArchived = true
         try context.save()
     }
 
@@ -124,7 +145,9 @@ enum Library {
                 summary: article.summary,
                 contentHTML: article.contentHTML,
                 publishedAt: article.publishedAt,
-                isRead: article.isRead
+                isRead: article.isRead,
+                isStarred: article.isStarred,
+                isArchived: article.isArchived
             )
         }
         let merged = ArticleMerger.merge(
@@ -143,6 +166,8 @@ enum Library {
                 article.contentHTML = snapshot.contentHTML
                 article.publishedAt = snapshot.publishedAt
                 article.isRead = snapshot.isRead
+                article.isStarred = snapshot.isStarred
+                article.isArchived = snapshot.isArchived
             } else {
                 let article = Article(
                     stableID: snapshot.stableID,
@@ -152,7 +177,9 @@ enum Library {
                     summary: snapshot.summary,
                     contentHTML: snapshot.contentHTML,
                     publishedAt: snapshot.publishedAt,
-                    isRead: snapshot.isRead
+                    isRead: snapshot.isRead,
+                    isStarred: snapshot.isStarred,
+                    isArchived: snapshot.isArchived
                 )
                 article.feed = feed
                 context.insert(article)

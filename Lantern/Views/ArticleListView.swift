@@ -16,13 +16,7 @@ struct ArticleListView: View {
 
     private var articles: [Article] {
         guard let feed else { return [] }
-        let sorted = feed.articles.sorted { lhs, rhs in
-            if lhs.publishedAt != rhs.publishedAt {
-                return lhs.publishedAt > rhs.publishedAt
-            }
-            return lhs.title < rhs.title
-        }
-        return unreadOnly ? sorted.filter { !$0.isRead } : sorted
+        return ArticleQuery.inFeed(feed.articles, unreadOnly: unreadOnly)
     }
 
     var body: some View {
@@ -81,14 +75,7 @@ struct ArticleListView: View {
                     .listRowSeparator(.hidden)
             } else {
                 ForEach(articles) { article in
-                    NavigationLink(value: Route.article(article.stableID)) {
-                        ArticleRow(article: article)
-                    }
-                    .accessibilityIdentifier("article-row-\(article.title)")
-                    .accessibilityLabel("\(article.title), \(article.isRead ? "Read" : "Unread")")
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 16))
+                    ArticleNavigationRow(article: article)
                 }
             }
         }
@@ -129,73 +116,6 @@ struct ArticleListView: View {
             try await Library.refresh(feed: feed, context: modelContext)
         } catch {
             errorMessage = (error as? LocalizedError)?.errorDescription ?? "That address didn't respond."
-        }
-    }
-}
-
-private struct ArticleRow: View {
-    let article: Article
-
-    private var initial: String {
-        let letter = article.title.first { $0.isLetter || $0.isNumber }
-        return letter.map { String($0).uppercased() } ?? "•"
-    }
-
-    private var byline: String {
-        let date = article.publishedAt.formatted(.dateTime.month(.abbreviated).day().year())
-        var parts: [String] = []
-        if let author = article.author?.trimmingCharacters(in: .whitespacesAndNewlines), !author.isEmpty {
-            parts.append(author)
-        }
-        parts.append(date)
-        let body = ArticleText.body(of: article)
-        if let read = ReadingTime.label(for: body) {
-            parts.append(read)
-        }
-        return parts.joined(separator: "  ·  ")
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .top, spacing: 14) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("\u{201C}\(article.title)\u{201D}")
-                        .font(.system(size: 22, weight: .regular, design: .serif))
-                        .foregroundStyle(article.isRead ? LanternColor.inkMuted : LanternColor.inkTitle)
-                        .lineLimit(3)
-                        .multilineTextAlignment(.leading)
-                    if !article.summary.isEmpty {
-                        Text(article.summary)
-                            .font(.system(size: 16, weight: .regular, design: .serif))
-                            .foregroundStyle(LanternColor.inkBody)
-                            .lineLimit(3)
-                    }
-                    HStack(alignment: .center, spacing: 6) {
-                        if !article.isRead {
-                            Circle()
-                                .fill(LanternColor.accent)
-                                .frame(width: 6, height: 6)
-                                .accessibilityHidden(true)
-                        }
-                        Text(byline)
-                            .font(.system(size: 13, weight: .bold, design: .serif))
-                            .foregroundStyle(LanternColor.inkTitle)
-                            .lineLimit(2)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Text(initial)
-                    .font(.system(size: 28, weight: .medium, design: .serif))
-                    .foregroundStyle(LanternColor.inkTitle)
-                    .frame(width: 64, height: 64)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 2, style: .continuous)
-                            .strokeBorder(LanternColor.inkTitle.opacity(0.18), lineWidth: 0.5)
-                    )
-                    .accessibilityHidden(true)
-            }
-            .padding(.vertical, 14)
-            EditorialRule()
         }
     }
 }

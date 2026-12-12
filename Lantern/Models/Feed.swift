@@ -27,6 +27,8 @@ final class Feed {
     }
 
     var unreadCount: Int {
-        articles.reduce(0) { $0 + ($1.isRead ? 0 : 1) }
+        articles.reduce(0) { count, article in
+            count + (article.isRead || article.isArchived ? 0 : 1)
+        }
     }
 }

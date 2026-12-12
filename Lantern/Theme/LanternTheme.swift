@@ -9,6 +9,10 @@ enum LanternColor {
     static let hairline = Color(red: 20 / 255, green: 20 / 255, blue: 19 / 255).opacity(0.08)
     /// Editorial accent, dark enough for small caps on white and for white chip labels.
     static let accent = Color(red: 158 / 255, green: 18 / 255, blue: 36 / 255)
+    /// Filled star and the star swipe. Matches `accent` until the palette pass.
+    static let star = Color(red: 158 / 255, green: 18 / 255, blue: 36 / 255)
+    /// Archive swipe. Matches title ink until the palette pass.
+    static let archive = Color(red: 20 / 255, green: 20 / 255, blue: 19 / 255)
     static let opaqueSurface = Color.white.opacity(0.96)
     static let legacyShadow = Color(red: 20 / 255, green: 18 / 255, blue: 14 / 255).opacity(0.08)
 }
