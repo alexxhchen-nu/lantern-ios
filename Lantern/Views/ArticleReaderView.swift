@@ -44,7 +44,7 @@ struct ArticleReaderView: View {
                     HStack(alignment: .firstTextBaseline, spacing: 0) {
                         Link("Open original", destination: url)
                             .font(LanternFont.label(16, relativeTo: .callout))
-                            .foregroundStyle(LanternColor.accent)
+                            .foregroundStyle(LanternColor.primaryButton)
                             .multilineTextAlignment(.leading)
                             .accessibilityIdentifier("open-original")
                         Spacer(minLength: 0)
@@ -87,7 +87,7 @@ struct ArticleReaderView: View {
                     .font(LanternFont.label(12, relativeTo: .caption))
                     .tracking(1.6)
                     .textCase(.uppercase)
-                    .foregroundStyle(LanternColor.accent)
+                    .foregroundStyle(LanternColor.inkTitle)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -100,15 +100,17 @@ struct ArticleReaderView: View {
                 .accessibilityIdentifier("article-title")
             if let dek = ArticleText.dek(of: article, body: body) {
                 Text(dek)
-                    .font(LanternFont.bodyItalic(18, relativeTo: .title3))
-                    .foregroundStyle(LanternColor.inkBody)
+                    .font(LanternFont.body(18, relativeTo: .title3))
+                    .tracking(0.2)
+                    .foregroundStyle(LanternColor.inkMuted)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text(byline(article, body: body))
                 .font(LanternFont.byline(14, relativeTo: .subheadline))
-                .foregroundStyle(LanternColor.inkTitle)
+                .tracking(0.4)
+                .foregroundStyle(LanternColor.inkMuted)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)

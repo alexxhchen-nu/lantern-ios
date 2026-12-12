@@ -151,10 +151,10 @@ private struct FeedRow: View {
             HStack(spacing: 14) {
                 Text(initial)
                     .font(LanternFont.displaySemibold(18, relativeTo: .title3))
-                    .foregroundStyle(LanternColor.accent)
+                    .foregroundStyle(LanternColor.inkTitle)
                     .frame(width: 44, height: 44)
                     .background(
-                        LanternColor.accent.opacity(0.12),
+                        LanternColor.inkTitle.opacity(0.12),
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous)
                     )
                     .accessibilityHidden(true)
@@ -177,7 +177,7 @@ private struct FeedRow: View {
                     Text("\(feed.unreadCount)")
                         .font(LanternFont.label(15, relativeTo: .subheadline))
                         .monospacedDigit()
-                        .foregroundStyle(LanternColor.unread)
+                        .foregroundStyle(LanternColor.inkTitle)
                 }
             }
             .padding(.vertical, 12)

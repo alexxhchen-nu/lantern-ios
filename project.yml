@@ -36,7 +36,7 @@ targets:
         PRODUCT_NAME: Lantern
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Lantern/Info.plist
-        # Cal Sans and Inter are registered with UIAppFonts in Lantern/Info.plist.
+        # Cal Sans is registered with UIAppFonts in Lantern/Info.plist.
         INFOPLIST_KEY_CFBundleDisplayName: Lantern
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         ENABLE_PREVIEWS: NO
