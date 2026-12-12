@@ -84,7 +84,8 @@ struct ArticleRow: View {
                         }
                         Text(byline)
                             .font(LanternFont.byline(13, relativeTo: .footnote))
-                            .foregroundStyle(LanternColor.inkTitle)
+                            .tracking(0.3)
+                            .foregroundStyle(LanternColor.inkMuted)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                     }

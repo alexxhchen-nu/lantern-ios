@@ -1,21 +1,13 @@
 import SwiftUI
 import UIKit
 
-/// PostScript names for the bundled Cal Sans faces.
-/// Cal Sans: https://github.com/calcom/font — SIL OFL 1.1, `CalSans-OFL.txt`.
+/// Cal Sans ships one weight, SemiBold. https://github.com/calcom/font — SIL OFL 1.1, `CalSans-OFL.txt`.
+/// Do not add `.bold()`, `.fontWeight`, or a second face. Hierarchy is size, tracking, and ink color.
 enum LanternFontName {
-    static let calSansRegular = "CalSans-Regular"
-    static let calSansItalic = "CalSans-Italic"
-    static let calSansMedium = "CalSans-Medium"
     static let calSansSemiBold = "CalSans-SemiBold"
-    static let calSansBold = "CalSans-Bold"
 
     static let files = [
-        "CalSans-Regular.ttf",
-        "CalSans-Italic.ttf",
-        "CalSans-Medium.ttf",
-        "CalSans-SemiBold.ttf",
-        "CalSans-Bold.ttf"
+        "CalSans-SemiBold.ttf"
     ]
 
     static let licenseFiles = [
@@ -23,41 +15,37 @@ enum LanternFontName {
     ]
 
     static let registered = [
-        calSansRegular,
-        calSansItalic,
-        calSansMedium,
-        calSansSemiBold,
-        calSansBold
+        calSansSemiBold
     ]
 }
 
 enum LanternFont {
     static func displayRegular(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        .custom(LanternFontName.calSansRegular, size: size, relativeTo: style)
+        text(size, relativeTo: style)
     }
 
     static func displayMedium(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        .custom(LanternFontName.calSansMedium, size: size, relativeTo: style)
+        text(size, relativeTo: style)
     }
 
     static func displaySemibold(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        .custom(LanternFontName.calSansSemiBold, size: size, relativeTo: style)
+        text(size, relativeTo: style)
     }
 
     static func body(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        .custom(LanternFontName.calSansRegular, size: size, relativeTo: style)
-    }
-
-    static func bodyItalic(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        .custom(LanternFontName.calSansItalic, size: size, relativeTo: style)
+        text(size, relativeTo: style)
     }
 
     static func label(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        .custom(LanternFontName.calSansSemiBold, size: size, relativeTo: style)
+        text(size, relativeTo: style)
     }
 
     static func byline(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        .custom(LanternFontName.calSansBold, size: size, relativeTo: style)
+        text(size, relativeTo: style)
+    }
+
+    static func text(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+        .custom(LanternFontName.calSansSemiBold, size: size, relativeTo: style)
     }
 
     /// Navigation titles, bar buttons, tab labels, and the search field are UIKit chrome.
@@ -65,15 +53,15 @@ enum LanternFont {
     /// Title attributes are set on the bar appearance proxy only. A full bar appearance would cover Liquid Glass.
     static func installAppearance() {
         let ink = LanternColor.uiColor(\.inkTitle)
-        let large = scaled(LanternFontName.calSansMedium, size: 34, style: .largeTitle, fallback: .medium)
-        let inline = scaled(LanternFontName.calSansMedium, size: 17, style: .headline, fallback: .medium)
-        let bar = scaled(LanternFontName.calSansSemiBold, size: 17, style: .body, fallback: .semibold)
-        let tab = scaled(LanternFontName.calSansSemiBold, size: 10, style: .caption2, fallback: .semibold)
-        let search = scaled(LanternFontName.calSansRegular, size: 17, style: .body, fallback: .regular)
+        let large = scaled(34, style: .largeTitle)
+        let inline = scaled(17, style: .headline)
+        let bar = scaled(17, style: .body)
+        let tab = scaled(10, style: .caption2)
+        let search = scaled(17, style: .body)
 
         let navigation = UINavigationBar.appearance()
-        navigation.titleTextAttributes = [.font: inline, .foregroundColor: ink]
         navigation.largeTitleTextAttributes = [.font: large, .foregroundColor: ink]
+        navigation.titleTextAttributes = [.font: inline, .foregroundColor: ink]
 
         let barAttributes: [NSAttributedString.Key: Any] = [.font: bar]
         let items = UIBarButtonItem.appearance()
@@ -93,13 +81,8 @@ enum LanternFont {
         searchFields.defaultTextAttributes = searchAttributes
     }
 
-    private static func scaled(
-        _ name: String,
-        size: CGFloat,
-        style: UIFont.TextStyle,
-        fallback: UIFont.Weight
-    ) -> UIFont {
-        let base = UIFont(name: name, size: size) ?? .systemFont(ofSize: size, weight: fallback)
+    private static func scaled(_ size: CGFloat, style: UIFont.TextStyle) -> UIFont {
+        let base = UIFont(name: LanternFontName.calSansSemiBold, size: size) ?? .systemFont(ofSize: size)
         return UIFontMetrics(forTextStyle: style).scaledFont(for: base)
     }
 }
