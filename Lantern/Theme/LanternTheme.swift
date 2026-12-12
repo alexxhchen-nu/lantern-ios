@@ -11,8 +11,78 @@ enum LanternColor {
     static let orbBlue = Color(red: 61 / 255, green: 143 / 255, blue: 230 / 255)
     static let orbTeal = Color(red: 78 / 255, green: 205 / 255, blue: 196 / 255)
     static let hairline = Color(red: 20 / 255, green: 20 / 255, blue: 19 / 255).opacity(0.08)
+    /// Editorial accent, dark enough for small caps on the wash and for white chip labels.
+    static let accent = Color(red: 158 / 255, green: 18 / 255, blue: 36 / 255)
     static let opaqueSurface = Color.white.opacity(0.96)
     static let legacyShadow = Color(red: 20 / 255, green: 18 / 255, blue: 14 / 255).opacity(0.08)
+}
+
+struct EditorialRule: View {
+    var body: some View {
+        Rectangle()
+            .fill(LanternColor.inkTitle.opacity(0.16))
+            .frame(height: 0.5)
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)
+    }
+}
+
+struct LanternFilterChip: View {
+    let title: String
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(selected ? Color.white : LanternColor.inkTitle)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background {
+                    if selected {
+                        Capsule(style: .continuous).fill(LanternColor.accent)
+                    }
+                }
+                .modifier(LanternChipPlate(glass: !selected))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+private struct LanternChipPlate: ViewModifier {
+    var glass: Bool
+
+    func body(content: Content) -> some View {
+        if glass {
+            content.lanternGlass(cornerRadius: 18, interactive: true)
+        } else {
+            content
+        }
+    }
+}
+
+/// Round Liquid Glass toolbar control. Earlier systems use a bordered circle.
+struct LanternRoundToolbarButton: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        if reduceTransparency {
+            content.buttonStyle(.bordered).buttonBorderShape(.circle)
+        } else {
+            glass(content)
+        }
+    }
+
+    @ViewBuilder
+    private func glass(_ content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content.buttonStyle(.glass).buttonBorderShape(.circle)
+        } else {
+            content.buttonStyle(.bordered).buttonBorderShape(.circle)
+        }
+    }
 }
 
 struct LanternWash: View {

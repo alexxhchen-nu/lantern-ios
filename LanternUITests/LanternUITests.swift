@@ -25,19 +25,16 @@ final class LanternUITests: XCTestCase {
         let body = waitFor("article-body", in: app)
         XCTAssertTrue(body.label.contains("frosted glass"))
 
-        let toggle = waitFor("toggle-read", in: app)
+        let toggle = openReadToggle(in: app)
         expectation(for: NSPredicate(format: "label == %@", "Mark unread"), evaluatedWith: toggle)
         waitForExpectations(timeout: 8)
         tap(toggle)
-        expectation(for: NSPredicate(format: "label == %@", "Mark read"), evaluatedWith: toggle)
-        waitForExpectations(timeout: 8)
 
-        let back = app.navigationBars.buttons["Lantern Notes"]
-        if back.waitForExistence(timeout: 3) {
-            back.tap()
-        } else {
-            app.navigationBars.buttons.element(boundBy: 0).tap()
-        }
+        let marked = openReadToggle(in: app)
+        expectation(for: NSPredicate(format: "label == %@", "Mark read"), evaluatedWith: marked)
+        waitForExpectations(timeout: 8)
+        dismissReaderMenu(in: app)
+        goBack(app, title: "Lantern Notes")
 
         let row = waitFor("article-row-Frosted morning", in: app)
         expectation(for: unread, evaluatedWith: row)
@@ -128,15 +125,50 @@ final class LanternUITests: XCTestCase {
         add(attachment)
     }
 
+    private func openReadToggle(in app: XCUIApplication) -> XCUIElement {
+        let more = waitFor("reader-more", in: app)
+        XCTAssertTrue(more.waitForExistence(timeout: 8))
+        tap(more)
+        let deadline = Date().addingTimeInterval(8)
+        while Date() < deadline {
+            let candidates = [
+                app.buttons["toggle-read"],
+                app.menuItems["toggle-read"],
+                app.buttons["Mark unread"],
+                app.menuItems["Mark unread"],
+                app.buttons["Mark read"],
+                app.menuItems["Mark read"],
+                app.descendants(matching: .any)["toggle-read"]
+            ]
+            if let match = candidates.first(where: \.exists) {
+                return match
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return app.descendants(matching: .any)["toggle-read"]
+    }
+
+    private func dismissReaderMenu(in app: XCUIApplication) {
+        let title = app.staticTexts["article-title"]
+        if title.exists {
+            title.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5)).tap()
+        }
+    }
+
     private func goBack(_ app: XCUIApplication, title: String) {
         let titled = app.navigationBars.buttons[title]
-        if titled.waitForExistence(timeout: 3) {
+        if titled.waitForExistence(timeout: 2) {
             tap(titled)
-        } else {
-            let back = app.navigationBars.buttons.element(boundBy: 0)
-            XCTAssertTrue(back.waitForExistence(timeout: 4))
-            tap(back)
+            return
         }
+        let custom = app.buttons["reader-back"]
+        if custom.waitForExistence(timeout: 2) {
+            tap(custom)
+            return
+        }
+        let back = app.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: 4))
+        tap(back)
     }
 
     private func tap(_ element: XCUIElement) {
