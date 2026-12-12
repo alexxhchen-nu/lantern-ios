@@ -271,13 +271,8 @@ final class LanternUITests: XCTestCase {
     }
 
     private func goBack(_ app: XCUIApplication, title: String) {
-        let titled = app.navigationBars.buttons[title]
-        if titled.waitForExistence(timeout: 2) {
-            tap(titled)
-            return
-        }
         let custom = app.buttons["reader-back"]
-        if custom.waitForExistence(timeout: 2) {
+        if custom.exists, custom.isHittable {
             tap(custom)
             if app.buttons["Mark read"].exists || app.buttons["Mark unread"].exists {
                 RunLoop.current.run(until: Date().addingTimeInterval(0.3))
@@ -285,6 +280,13 @@ final class LanternUITests: XCTestCase {
                     tap(custom)
                 }
             }
+            return
+        }
+        let matches = app.navigationBars.buttons.matching(NSPredicate(format: "label == %@", title))
+        if matches.firstMatch.waitForExistence(timeout: 2) {
+            let count = matches.count
+            let hittable = (0..<count).map { matches.element(boundBy: $0) }.first(where: \.isHittable)
+            tap(hittable ?? matches.firstMatch)
             return
         }
         let back = app.navigationBars.buttons.element(boundBy: 0)
