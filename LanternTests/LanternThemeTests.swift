@@ -5,15 +5,16 @@ import XCTest
 final class LanternThemeTests: XCTestCase {
     func testLightPaletteMatchesModernMuseum() {
         let light = LanternPalette.light
-        let cream = LanternRGBA(hex: 0xF9F5EB)
+        let white = LanternRGBA(hex: 0xFFFFFF)
         let navy = LanternRGBA(hex: 0x22356F)
-        XCTAssertEqual(light.page.hex, 0xF9F5EB)
+        XCTAssertEqual(light.page.hex, 0xFFFFFF)
         XCTAssertEqual(light.inkTitle.hex, 0x22356F)
         XCTAssertEqual(light.inkBody.hex, 0x22356F)
-        XCTAssertEqual(light.inkMuted, navy.mixed(with: cream, amount: 0.25))
-        XCTAssertEqual(light.inkMuted.hex, 0x58658E)
+        XCTAssertEqual(light.inkMuted, navy.mixed(with: white, amount: 0.25))
+        XCTAssertEqual(light.inkMuted.hex, 0x596893)
         XCTAssertEqual(light.accent.hex, 0xC97B63)
-        XCTAssertEqual(light.chipLabel.hex, 0xF9F5EB)
+        XCTAssertEqual(light.chipLabel.hex, 0xFFFFFF)
+        XCTAssertEqual(light.fieldFill.hex, 0xEDEFF3)
         XCTAssertGreaterThanOrEqual(LanternContrast.ratio(light.inkTitle, light.page), 7)
         XCTAssertGreaterThanOrEqual(LanternContrast.ratio(light.inkMuted, light.page), 4.5)
         XCTAssertGreaterThanOrEqual(LanternContrast.ratio(light.chipLabel, light.primaryButton), 4.5)
@@ -43,14 +44,17 @@ final class LanternThemeTests: XCTestCase {
     func testDarkPaletteIsDerivedAndReadable() {
         let light = LanternPalette.light
         let dark = LanternPalette.dark
+        let cream = LanternRGBA(hex: 0xF9F5EB)
+        let navy = LanternRGBA(hex: 0x22356F)
         XCTAssertEqual(dark.page.hex, 0x0E1428)
-        XCTAssertEqual(dark.inkTitle, light.page)
-        XCTAssertEqual(dark.inkBody, light.page)
-        XCTAssertEqual(dark.inkMuted, light.page.mixed(with: light.inkTitle, amount: 0.45))
-        XCTAssertEqual(dark.accent, light.accent.mixed(with: light.page, amount: 0.20))
+        XCTAssertEqual(dark.inkTitle.hex, 0xF9F5EB)
+        XCTAssertEqual(dark.inkBody.hex, 0xF9F5EB)
+        XCTAssertEqual(dark.inkMuted, cream.mixed(with: navy, amount: 0.45))
+        XCTAssertEqual(dark.accent, LanternRGBA(hex: 0xC97B63).mixed(with: cream, amount: 0.20))
         XCTAssertEqual(dark.inkMuted.hex, 0x989FB3)
         XCTAssertEqual(dark.accent.hex, 0xD3937E)
         XCTAssertEqual(dark.chipLabel, dark.page)
+        XCTAssertNotEqual(dark.inkTitle, light.page)
         XCTAssertNotEqual(dark.page, light.page)
         XCTAssertNotEqual(dark.accent, light.accent)
         XCTAssertGreaterThanOrEqual(LanternContrast.ratio(dark.inkTitle, dark.page), 7)

@@ -20,14 +20,14 @@ struct AddFeedSheet: View {
                 TextField(
                     "",
                     text: $urlText,
-                    prompt: Text("https://example.com/feed.xml")
+                    prompt: Text(verbatim: "https://example.com/feed.xml")
                         .font(LanternFont.body(17, relativeTo: .body))
-                        .foregroundStyle(LanternColor.inkTitle)
+                        .foregroundStyle(LanternColor.inkMuted)
                 )
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .keyboardType(.URL)
-                .textContentType(.URL)
+                .textContentType(nil)
                 .submitLabel(.go)
                 .font(LanternFont.body(17, relativeTo: .body))
                 .padding(14)

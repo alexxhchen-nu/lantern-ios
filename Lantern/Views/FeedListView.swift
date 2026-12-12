@@ -154,7 +154,7 @@ private struct FeedRow: View {
                     .foregroundStyle(LanternColor.inkTitle)
                     .frame(width: 44, height: 44)
                     .background(
-                        LanternColor.inkTitle.opacity(0.12),
+                        LanternColor.fieldFill,
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous)
                     )
                     .accessibilityHidden(true)
