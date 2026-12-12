@@ -70,6 +70,9 @@ final class LanternThemeTests: XCTestCase {
         for name in LanternFontName.registered {
             XCTAssertNotNil(UIFont(name: name, size: 17), name)
         }
+        for name in ["Inter-Regular", "Inter-Italic", "Inter-SemiBold", "Inter-Bold"] {
+            XCTAssertNil(UIFont(name: name, size: 17), name)
+        }
     }
 
     func testFontLicensesAreSILOpenFont() throws {

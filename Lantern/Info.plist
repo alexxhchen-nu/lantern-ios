@@ -14,12 +14,10 @@
 	<key>UIAppFonts</key>
 	<array>
 		<string>CalSans-Regular.ttf</string>
+		<string>CalSans-Italic.ttf</string>
 		<string>CalSans-Medium.ttf</string>
 		<string>CalSans-SemiBold.ttf</string>
-		<string>Inter-Regular.ttf</string>
-		<string>Inter-Italic.ttf</string>
-		<string>Inter-SemiBold.ttf</string>
-		<string>Inter-Bold.ttf</string>
+		<string>CalSans-Bold.ttf</string>
 	</array>
 </dict>
 </plist>
