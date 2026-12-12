@@ -15,17 +15,21 @@ struct AddFeedSheet: View {
                 Text("Feed address")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(LanternColor.inkMuted)
-                TextField("https://example.com/feed.xml", text: $urlText)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .keyboardType(.URL)
-                    .textContentType(.URL)
-                    .submitLabel(.go)
-                    .padding(14)
-                    .foregroundStyle(LanternColor.inkTitle)
-                    .lanternFieldGlass()
-                    .accessibilityIdentifier("feed-url-field")
-                    .onSubmit { Task { await add() } }
+                TextField(
+                    "",
+                    text: $urlText,
+                    prompt: Text("https://example.com/feed.xml").foregroundStyle(LanternColor.inkMuted)
+                )
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .keyboardType(.URL)
+                .textContentType(.URL)
+                .submitLabel(.go)
+                .padding(14)
+                .foregroundStyle(LanternColor.inkTitle)
+                .lanternFieldGlass()
+                .accessibilityIdentifier("feed-url-field")
+                .onSubmit { Task { await add() } }
                 Text("Paste an RSS or Atom link.")
                     .font(.footnote)
                     .foregroundStyle(LanternColor.inkMuted)

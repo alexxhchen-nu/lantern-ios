@@ -76,11 +76,16 @@ struct FeedListView: View {
                 ForEach(feeds) { feed in
                     NavigationLink(value: Route.feed(feed.id)) {
                         FeedRow(feed: feed)
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .lanternGlass(cornerRadius: 16)
                     }
                     .accessibilityIdentifier("feed-row-\(feed.title)")
                     .accessibilityLabel("\(feed.title), \(feed.unreadCount) unread")
-                    .listRowBackground(GlassRowBackground())
+                    .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button("Delete", role: .destructive) {
                             try? Library.delete(feed, context: modelContext)

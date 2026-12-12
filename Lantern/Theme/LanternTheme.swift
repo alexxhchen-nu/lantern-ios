@@ -68,15 +68,6 @@ struct LanternGlassGroup<Content: View>: View {
     }
 }
 
-struct GlassRowBackground: View {
-    var body: some View {
-        Color.clear
-            .lanternGlass(cornerRadius: 16, interactive: true)
-            .padding(.vertical, 4)
-            .padding(.horizontal, 12)
-    }
-}
-
 /// Liquid Glass plate on iOS 26. Reduce Transparency uses opaque white.
 /// Earlier systems keep the frosted material this plate replaces.
 private struct LanternGlassPlate: ViewModifier {

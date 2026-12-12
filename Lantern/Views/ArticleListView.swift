@@ -85,11 +85,16 @@ struct ArticleListView: View {
                 ForEach(articles) { article in
                     NavigationLink(value: Route.article(article.stableID)) {
                         ArticleRow(article: article)
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .lanternGlass(cornerRadius: 16)
                     }
                     .accessibilityIdentifier("article-row-\(article.title)")
                     .accessibilityLabel("\(article.title), \(article.isRead ? "Read" : "Unread")")
-                    .listRowBackground(GlassRowBackground())
+                    .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                 }
             }
         }
