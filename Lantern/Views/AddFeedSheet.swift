@@ -8,6 +8,7 @@ struct AddFeedSheet: View {
     @State private var urlText = ""
     @State private var errorMessage: String?
     @State private var isWorking = false
+    @State private var detent = PresentationDetent.medium
 
     var body: some View {
         NavigationStack {
@@ -69,7 +70,8 @@ struct AddFeedSheet: View {
             }
             .lanternSheet()
         }
-        .presentationDetents([.large])
+        .presentationDetents([.medium, .large], selection: $detent)
+        .lanternSheetPresentation()
     }
 
     private func add() async {

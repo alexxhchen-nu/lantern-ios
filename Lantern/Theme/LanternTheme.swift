@@ -188,26 +188,58 @@ struct LanternScreen: ViewModifier {
     }
 }
 
-/// The add-feed sheet uses the system Liquid Glass presentation on iOS 26.
-/// A painted wash would hide that material.
+/// Clears the navigation stack's opaque fill so the sheet material shows through.
+/// A full-height sheet is opaque on iOS 26; the sheet itself uses a medium detent.
 struct LanternSheetChrome: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     func body(content: Content) -> some View {
         content
             .scrollContentBackground(.hidden)
-            .background { sheetFill.ignoresSafeArea() }
+            .modifier(LanternSheetFill(reduceTransparency: reduceTransparency))
             .modifier(LanternToolbarChrome())
+    }
+}
+
+private struct LanternSheetFill: ViewModifier {
+    var reduceTransparency: Bool
+
+    func body(content: Content) -> some View {
+        if reduceTransparency {
+            content.background(Color(white: 0.98).ignoresSafeArea())
+        } else {
+            cleared(content)
+        }
     }
 
     @ViewBuilder
-    private var sheetFill: some View {
-        if reduceTransparency {
-            Color(white: 0.98)
-        } else if #available(iOS 26, *) {
-            Color.clear
+    private func cleared(_ content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.containerBackground(.clear, for: .navigation)
         } else {
-            LanternWash()
+            content
+        }
+    }
+}
+
+/// iOS 26 keeps the system Liquid Glass sheet. Earlier systems use a material.
+struct LanternSheetPresentation: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        if reduceTransparency {
+            content.presentationBackground(Color(white: 0.98))
+        } else {
+            presented(content)
+        }
+    }
+
+    @ViewBuilder
+    private func presented(_ content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content
+        } else {
+            content.presentationBackground(.ultraThinMaterial)
         }
     }
 }
@@ -235,5 +267,9 @@ extension View {
 
     func lanternSheet() -> some View {
         modifier(LanternSheetChrome())
+    }
+
+    func lanternSheetPresentation() -> some View {
+        modifier(LanternSheetPresentation())
     }
 }
