@@ -26,10 +26,20 @@ struct LanternChromePainter: UIViewControllerRepresentable {
     }
 
     final class Painter: UIViewController {
+        private var displayLink: CADisplayLink?
+
         override func viewDidLoad() {
             super.viewDidLoad()
             view.isUserInteractionEnabled = false
             view.backgroundColor = .clear
+        }
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard displayLink == nil else { return }
+            let link = CADisplayLink(target: self, selector: #selector(paint))
+            link.add(to: .main, forMode: .common)
+            displayLink = link
         }
 
         override func viewDidLayoutSubviews() {
@@ -37,7 +47,11 @@ struct LanternChromePainter: UIViewControllerRepresentable {
             paint()
         }
 
-        func paint() {
+        deinit {
+            displayLink?.invalidate()
+        }
+
+        @objc func paint() {
             guard let window = view.window else { return }
             let ink = LanternColor.uiColor(\.inkTitle).resolvedColor(with: traitCollection)
             let muted = LanternColor.uiColor(\.inkMuted).resolvedColor(with: traitCollection)
@@ -124,10 +138,25 @@ struct LanternChromePainter: UIViewControllerRepresentable {
                 if name.contains("search") || name == "feeds" || name == "starred" { return true }
                 ancestor = current.superview
             }
+            let name = ancestorName(image)
+            if name.contains("star") || name.contains("archive") { return false }
             guard let window = image.window else { return false }
             let frame = image.convert(image.bounds, to: window)
             let small = frame.width < 44 && frame.height < 44 && frame.width > 4
-            return small && frame.midY > window.bounds.height * 0.82
+            let searchCorner = frame.midX > window.bounds.width * 0.68 && frame.midY > window.bounds.height * 0.84
+            return small && searchCorner
+        }
+
+        private func ancestorName(_ view: UIView) -> String {
+            var ancestor: UIView? = view
+            var names: [String] = []
+            while let current = ancestor {
+                if let label = current.accessibilityLabel, !label.isEmpty {
+                    names.append(label.lowercased())
+                }
+                ancestor = current.superview
+            }
+            return names.joined(separator: " ")
         }
     }
 }
