@@ -3,17 +3,21 @@ import XCTest
 @testable import Lantern
 
 final class LanternThemeTests: XCTestCase {
-    func testLightPaletteMatchesTheEditorialSource() {
+    func testLightPaletteMatchesModernMuseum() {
         let light = LanternPalette.light
-        XCTAssertEqual(light.page.hex, 0xF7F3EC)
-        XCTAssertEqual(light.inkTitle.hex, 0x1A1A1A)
-        XCTAssertEqual(light.inkBody.hex, 0x1A1A1A)
-        XCTAssertEqual(light.inkMuted.hex, 0x8A8378)
-        XCTAssertEqual(light.accent.hex, 0xB23A2E)
-        XCTAssertEqual(light.chipLabel.hex, 0xFFFFFF)
+        let cream = LanternRGBA(hex: 0xF9F5EB)
+        let navy = LanternRGBA(hex: 0x22356F)
+        XCTAssertEqual(light.page.hex, 0xF9F5EB)
+        XCTAssertEqual(light.inkTitle.hex, 0x22356F)
+        XCTAssertEqual(light.inkBody.hex, 0x22356F)
+        XCTAssertEqual(light.inkMuted, navy.mixed(with: cream, amount: 0.25))
+        XCTAssertEqual(light.inkMuted.hex, 0x58658E)
+        XCTAssertEqual(light.accent.hex, 0xC97B63)
+        XCTAssertEqual(light.chipLabel.hex, 0xF9F5EB)
         XCTAssertGreaterThanOrEqual(LanternContrast.ratio(light.inkTitle, light.page), 7)
-        XCTAssertGreaterThanOrEqual(LanternContrast.ratio(light.accent, light.page), 4.5)
-        XCTAssertGreaterThanOrEqual(LanternContrast.ratio(light.chipLabel, light.accent), 4.5)
+        XCTAssertGreaterThanOrEqual(LanternContrast.ratio(light.inkMuted, light.page), 4.5)
+        XCTAssertGreaterThanOrEqual(LanternContrast.ratio(light.chipLabel, light.primaryButton), 4.5)
+        XCTAssertLessThan(LanternContrast.ratio(light.accent, light.page), 4.5)
     }
 
     func testSeparatorIsPrimaryTextAtTenPercent() {
@@ -25,34 +29,33 @@ final class LanternThemeTests: XCTestCase {
         }
     }
 
-    func testAccentReplacesUnreadStarArchiveAndButtonTints() {
+    func testTerracottaIsOnlyTheUnreadDotAndStar() {
         for palette in [LanternPalette.light, LanternPalette.dark] {
             XCTAssertEqual(palette.unread, palette.accent)
-            XCTAssertEqual(palette.primaryButton, palette.accent)
             XCTAssertEqual(palette.star, palette.accent)
-            XCTAssertEqual(palette.archive, palette.accent)
+            XCTAssertEqual(palette.primaryButton, palette.inkTitle)
+            XCTAssertEqual(palette.archive, palette.inkTitle)
+            XCTAssertNotEqual(palette.primaryButton, palette.accent)
         }
-        XCTAssertNotEqual(LanternPalette.light.accent.hex, 0xA01226)
-        XCTAssertNotEqual(LanternPalette.light.primaryButton.hex, 0x2A5FD6)
+        XCTAssertEqual(LanternPalette.light.primaryButton.hex, 0x22356F)
     }
 
     func testDarkPaletteIsDerivedAndReadable() {
         let light = LanternPalette.light
         let dark = LanternPalette.dark
-        XCTAssertEqual(dark.page.hex, 0x1C1916)
+        XCTAssertEqual(dark.page.hex, 0x0E1428)
         XCTAssertEqual(dark.inkTitle, light.page)
         XCTAssertEqual(dark.inkBody, light.page)
-        XCTAssertEqual(dark.inkMuted, light.inkMuted.mixed(with: light.page, amount: 0.20))
-        XCTAssertEqual(dark.accent, light.accent.mixed(with: light.page, amount: 0.35))
-        XCTAssertEqual(dark.inkMuted.hex, 0xA0998F)
-        XCTAssertEqual(dark.accent.hex, 0xCA7B71)
+        XCTAssertEqual(dark.inkMuted, light.page.mixed(with: light.inkTitle, amount: 0.45))
+        XCTAssertEqual(dark.accent, light.accent.mixed(with: light.page, amount: 0.20))
+        XCTAssertEqual(dark.inkMuted.hex, 0x989FB3)
+        XCTAssertEqual(dark.accent.hex, 0xD3937E)
         XCTAssertEqual(dark.chipLabel, dark.page)
         XCTAssertNotEqual(dark.page, light.page)
         XCTAssertNotEqual(dark.accent, light.accent)
         XCTAssertGreaterThanOrEqual(LanternContrast.ratio(dark.inkTitle, dark.page), 7)
         XCTAssertGreaterThanOrEqual(LanternContrast.ratio(dark.inkMuted, dark.page), 4.5)
-        XCTAssertGreaterThanOrEqual(LanternContrast.ratio(dark.accent, dark.page), 4.5)
-        XCTAssertGreaterThanOrEqual(LanternContrast.ratio(dark.chipLabel, dark.accent), 4.5)
+        XCTAssertGreaterThanOrEqual(LanternContrast.ratio(dark.chipLabel, dark.primaryButton), 4.5)
     }
 
     func testDynamicColorsFollowTheInterfaceStyle() {

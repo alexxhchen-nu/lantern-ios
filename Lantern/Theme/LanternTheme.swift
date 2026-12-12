@@ -54,26 +54,30 @@ struct LanternRGBA: Equatable {
     }
 }
 
-/// Light swatches are the Editorial source. Dark swatches are derived here and are not from that source.
+/// Light swatches are the 现代博物 (Modern Museum) source. Dark swatches are derived here and are not from that source.
 struct LanternPalette: Equatable {
     var page: LanternRGBA
     var inkTitle: LanternRGBA
     var inkBody: LanternRGBA
     var inkMuted: LanternRGBA
+    /// Terracotta for the unread dot and the star only. Contrast on the cream page is about 3:1, so it is never used for text.
     var accent: LanternRGBA
     var chipLabel: LanternRGBA
     var fieldFill: LanternRGBA
     var glassHighlight: LanternRGBA
 
-    /// Derived from primary text at 10% opacity. Not a separate source swatch.
+    /// Derived from navy (primary text) at 10% opacity. Not a separate source swatch.
     var separator: LanternRGBA {
         LanternRGBA(red: inkTitle.red, green: inkTitle.green, blue: inkTitle.blue, alpha: 0.10)
     }
 
+    /// Unread dot. Not the unread count, which is text.
     var unread: LanternRGBA { accent }
-    var primaryButton: LanternRGBA { accent }
+    /// Buttons, links, the selected tab, and the add-feed example URL.
+    var primaryButton: LanternRGBA { inkTitle }
     var star: LanternRGBA { accent }
-    var archive: LanternRGBA { accent }
+    /// Archive swipe. Navy, not terracotta.
+    var archive: LanternRGBA { inkTitle }
 
     var opaqueSurface: LanternRGBA {
         LanternRGBA(red: page.red, green: page.green, blue: page.blue, alpha: 1)
@@ -83,31 +87,33 @@ struct LanternPalette: Equatable {
         LanternRGBA(red: inkTitle.red, green: inkTitle.green, blue: inkTitle.blue, alpha: 0.08)
     }
 
-    /// Editorial source: page `#F7F3EC`, primary text `#1A1A1A`, secondary text `#8A8378`, accent `#B23A2E`.
+    /// Modern Museum source: page `#F9F5EB`, navy `#22356F`, terracotta `#C97B63`.
+    /// Secondary `#58658E` is navy mixed 25% toward the page so it clears 4.5:1 (about 5.3:1). It is derived, not a source swatch.
+    /// Chip labels use the page color so cream sits on the navy fill.
     static let light = LanternPalette(
-        page: LanternRGBA(hex: 0xF7F3EC),
-        inkTitle: LanternRGBA(hex: 0x1A1A1A),
-        inkBody: LanternRGBA(hex: 0x1A1A1A),
-        inkMuted: LanternRGBA(hex: 0x8A8378),
-        accent: LanternRGBA(hex: 0xB23A2E),
-        chipLabel: LanternRGBA(hex: 0xFFFFFF),
+        page: LanternRGBA(hex: 0xF9F5EB),
+        inkTitle: LanternRGBA(hex: 0x22356F),
+        inkBody: LanternRGBA(hex: 0x22356F),
+        inkMuted: LanternRGBA(hex: 0x22356F).mixed(with: LanternRGBA(hex: 0xF9F5EB), amount: 0.25),
+        accent: LanternRGBA(hex: 0xC97B63),
+        chipLabel: LanternRGBA(hex: 0xF9F5EB),
         fieldFill: LanternRGBA(hex: 0xFFFFFF, alpha: 0.72),
         glassHighlight: LanternRGBA(hex: 0xFFFFFF, alpha: 0.72)
     )
 
-    /// Derived dark variant, not from the Editorial source.
-    /// Page `#1C1916` keeps the warm hue of `#F7F3EC` near 10% lightness.
-    /// Primary text reuses the light page color so the pair stays near 15.8:1.
-    /// Secondary text is `#8A8378` mixed 20% toward `#F7F3EC` (`#A0998F`) so it clears 4.5:1 on the dark page.
-    /// Accent is `#B23A2E` mixed 35% toward `#F7F3EC` (`#CA7B71`), a lighter brick at about 5.5:1 on the page.
-    /// Chip labels use the dark page color because white on that lighter brick falls under 4.5:1.
+    /// Derived dark variant, not from the Modern Museum source.
+    /// Page `#0E1428` is a deep navy-black in the same family as `#22356F`.
+    /// Primary text reuses the cream page color (about 16.8:1).
+    /// Secondary text is that cream mixed 45% toward navy (`#989FB3`, about 6.9:1 on the dark page).
+    /// Accent is terracotta mixed 20% toward cream (`#D3937E`), a slightly lifted mark color. It is still not used for text.
+    /// Chip labels use the dark page so they sit on the cream fill.
     static let dark = LanternPalette(
-        page: LanternRGBA(hex: 0x1C1916),
+        page: LanternRGBA(hex: 0x0E1428),
         inkTitle: light.page,
         inkBody: light.page,
-        inkMuted: light.inkMuted.mixed(with: light.page, amount: 0.20),
-        accent: light.accent.mixed(with: light.page, amount: 0.35),
-        chipLabel: LanternRGBA(hex: 0x1C1916),
+        inkMuted: light.page.mixed(with: light.inkTitle, amount: 0.45),
+        accent: light.accent.mixed(with: light.page, amount: 0.20),
+        chipLabel: LanternRGBA(hex: 0x0E1428),
         fieldFill: LanternRGBA(red: light.page.red, green: light.page.green, blue: light.page.blue, alpha: 0.08),
         glassHighlight: LanternRGBA(red: light.page.red, green: light.page.green, blue: light.page.blue, alpha: 0.22)
     )
@@ -184,7 +190,7 @@ struct LanternFilterChip: View {
                 .padding(.vertical, 8)
                 .background {
                     if selected {
-                        Capsule(style: .continuous).fill(LanternColor.accent)
+                        Capsule(style: .continuous).fill(LanternColor.primaryButton)
                     }
                 }
                 .modifier(LanternChipPlate(glass: !selected))

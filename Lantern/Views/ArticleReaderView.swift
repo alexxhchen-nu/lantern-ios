@@ -44,7 +44,7 @@ struct ArticleReaderView: View {
                     HStack(alignment: .firstTextBaseline, spacing: 0) {
                         Link("Open original", destination: url)
                             .font(LanternFont.label(16, relativeTo: .callout))
-                            .foregroundStyle(LanternColor.accent)
+                            .foregroundStyle(LanternColor.primaryButton)
                             .multilineTextAlignment(.leading)
                             .accessibilityIdentifier("open-original")
                         Spacer(minLength: 0)
@@ -87,7 +87,7 @@ struct ArticleReaderView: View {
                     .font(LanternFont.label(12, relativeTo: .caption))
                     .tracking(1.6)
                     .textCase(.uppercase)
-                    .foregroundStyle(LanternColor.accent)
+                    .foregroundStyle(LanternColor.inkTitle)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

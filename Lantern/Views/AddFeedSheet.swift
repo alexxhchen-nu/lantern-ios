@@ -22,7 +22,7 @@ struct AddFeedSheet: View {
                     text: $urlText,
                     prompt: Text("https://example.com/feed.xml")
                         .font(LanternFont.body(17, relativeTo: .body))
-                        .foregroundStyle(LanternColor.inkMuted)
+                        .foregroundStyle(LanternColor.inkTitle)
                 )
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -31,8 +31,8 @@ struct AddFeedSheet: View {
                 .submitLabel(.go)
                 .font(LanternFont.body(17, relativeTo: .body))
                 .padding(14)
-                .foregroundStyle(LanternColor.inkTitle, LanternColor.inkMuted)
-                .tint(LanternColor.inkMuted)
+                .foregroundStyle(LanternColor.inkTitle)
+                .tint(LanternColor.primaryButton)
                 .lanternFieldGlass()
                 .accessibilityIdentifier("feed-url-field")
                 .onSubmit { Task { await add() } }
