@@ -71,24 +71,26 @@ struct ArticleRow: View {
                 HStack(alignment: .top, spacing: 14) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("\u{201C}\(article.title)\u{201D}")
-                            .font(.system(size: 22, weight: .regular, design: .serif))
+                            .font(LanternFont.displayRegular(22, relativeTo: .title2))
                             .foregroundStyle(article.isRead ? LanternColor.inkMuted : LanternColor.inkTitle)
                             .lineLimit(3)
                             .multilineTextAlignment(.leading)
                         if !article.summary.isEmpty {
                             Text(article.summary)
-                                .font(.system(size: 16, weight: .regular, design: .serif))
+                                .font(LanternFont.body(16, relativeTo: .callout))
                                 .foregroundStyle(LanternColor.inkBody)
                                 .lineLimit(3)
+                                .multilineTextAlignment(.leading)
                         }
                         Text(byline)
-                            .font(.system(size: 13, weight: .bold, design: .serif))
+                            .font(LanternFont.byline(13, relativeTo: .footnote))
                             .foregroundStyle(LanternColor.inkTitle)
                             .lineLimit(2)
+                            .multilineTextAlignment(.leading)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Text(initial)
-                        .font(.system(size: 28, weight: .medium, design: .serif))
+                        .font(LanternFont.displayMedium(28, relativeTo: .title))
                         .foregroundStyle(LanternColor.inkTitle)
                         .frame(width: 64, height: 64)
                         .overlay(

@@ -1,0 +1,103 @@
+import UIKit
+import XCTest
+@testable import Lantern
+
+final class LanternThemeTests: XCTestCase {
+    func testLightPaletteMatchesTheEditorialSource() {
+        let light = LanternPalette.light
+        XCTAssertEqual(light.page.hex, 0xF7F3EC)
+        XCTAssertEqual(light.inkTitle.hex, 0x1A1A1A)
+        XCTAssertEqual(light.inkBody.hex, 0x1A1A1A)
+        XCTAssertEqual(light.inkMuted.hex, 0x8A8378)
+        XCTAssertEqual(light.accent.hex, 0xB23A2E)
+        XCTAssertEqual(light.chipLabel.hex, 0xFFFFFF)
+        XCTAssertGreaterThanOrEqual(LanternContrast.ratio(light.inkTitle, light.page), 7)
+        XCTAssertGreaterThanOrEqual(LanternContrast.ratio(light.accent, light.page), 4.5)
+        XCTAssertGreaterThanOrEqual(LanternContrast.ratio(light.chipLabel, light.accent), 4.5)
+    }
+
+    func testSeparatorIsPrimaryTextAtTenPercent() {
+        for palette in [LanternPalette.light, LanternPalette.dark] {
+            XCTAssertEqual(palette.separator.red, palette.inkTitle.red, accuracy: 0.0001)
+            XCTAssertEqual(palette.separator.green, palette.inkTitle.green, accuracy: 0.0001)
+            XCTAssertEqual(palette.separator.blue, palette.inkTitle.blue, accuracy: 0.0001)
+            XCTAssertEqual(palette.separator.alpha, 0.10, accuracy: 0.0001)
+        }
+    }
+
+    func testAccentReplacesUnreadStarArchiveAndButtonTints() {
+        for palette in [LanternPalette.light, LanternPalette.dark] {
+            XCTAssertEqual(palette.unread, palette.accent)
+            XCTAssertEqual(palette.primaryButton, palette.accent)
+            XCTAssertEqual(palette.star, palette.accent)
+            XCTAssertEqual(palette.archive, palette.accent)
+        }
+        XCTAssertNotEqual(LanternPalette.light.accent.hex, 0xA01226)
+        XCTAssertNotEqual(LanternPalette.light.primaryButton.hex, 0x2A5FD6)
+    }
+
+    func testDarkPaletteIsDerivedAndReadable() {
+        let light = LanternPalette.light
+        let dark = LanternPalette.dark
+        XCTAssertEqual(dark.page.hex, 0x1C1916)
+        XCTAssertEqual(dark.inkTitle, light.page)
+        XCTAssertEqual(dark.inkBody, light.page)
+        XCTAssertEqual(dark.inkMuted, light.inkMuted.mixed(with: light.page, amount: 0.20))
+        XCTAssertEqual(dark.accent, light.accent.mixed(with: light.page, amount: 0.35))
+        XCTAssertEqual(dark.inkMuted.hex, 0xA0998F)
+        XCTAssertEqual(dark.accent.hex, 0xCA7B71)
+        XCTAssertEqual(dark.chipLabel, dark.page)
+        XCTAssertNotEqual(dark.page, light.page)
+        XCTAssertNotEqual(dark.accent, light.accent)
+        XCTAssertGreaterThanOrEqual(LanternContrast.ratio(dark.inkTitle, dark.page), 7)
+        XCTAssertGreaterThanOrEqual(LanternContrast.ratio(dark.inkMuted, dark.page), 4.5)
+        XCTAssertGreaterThanOrEqual(LanternContrast.ratio(dark.accent, dark.page), 4.5)
+        XCTAssertGreaterThanOrEqual(LanternContrast.ratio(dark.chipLabel, dark.accent), 4.5)
+    }
+
+    func testDynamicColorsFollowTheInterfaceStyle() {
+        assertResolved(\.page, style: .light, equals: LanternPalette.light.page)
+        assertResolved(\.page, style: .dark, equals: LanternPalette.dark.page)
+        assertResolved(\.inkTitle, style: .light, equals: LanternPalette.light.inkTitle)
+        assertResolved(\.inkTitle, style: .dark, equals: LanternPalette.dark.inkTitle)
+        assertResolved(\.accent, style: .light, equals: LanternPalette.light.accent)
+        assertResolved(\.accent, style: .dark, equals: LanternPalette.dark.accent)
+        assertResolved(\.separator, style: .light, equals: LanternPalette.light.separator)
+        assertResolved(\.separator, style: .dark, equals: LanternPalette.dark.separator)
+    }
+
+    func testBundledFontsRegister() {
+        for name in LanternFontName.registered {
+            XCTAssertNotNil(UIFont(name: name, size: 17), name)
+        }
+    }
+
+    func testFontLicensesAreSILOpenFont() throws {
+        for name in LanternFontName.licenseFiles {
+            let stem = (name as NSString).deletingPathExtension
+            let url = try XCTUnwrap(Bundle.main.url(forResource: stem, withExtension: "txt"), name)
+            let text = try String(contentsOf: url, encoding: .utf8)
+            XCTAssertTrue(text.contains("SIL Open Font License"), name)
+            XCTAssertTrue(text.contains("Version 1.1"), name)
+        }
+    }
+
+    private func assertResolved(
+        _ keyPath: KeyPath<LanternPalette, LanternRGBA>,
+        style: UIUserInterfaceStyle,
+        equals expected: LanternRGBA,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let color = LanternColor.uiColor(keyPath).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
+        XCTAssertTrue(color.getRed(&red, green: &green, blue: &blue, alpha: &alpha), file: file, line: line)
+        XCTAssertEqual(Double(red), expected.red, accuracy: 0.004, file: file, line: line)
+        XCTAssertEqual(Double(green), expected.green, accuracy: 0.004, file: file, line: line)
+        XCTAssertEqual(Double(blue), expected.blue, accuracy: 0.004, file: file, line: line)
+        XCTAssertEqual(Double(alpha), expected.alpha, accuracy: 0.004, file: file, line: line)
+    }
+}

@@ -69,7 +69,8 @@ struct ArticleListView: View {
             scopeRow(feed)
             if articles.isEmpty {
                 Text(unreadOnly ? "You're caught up." : "No articles yet.")
-                    .font(.system(size: 17, design: .serif))
+                    .font(LanternFont.body(17, relativeTo: .body))
+                    .multilineTextAlignment(.leading)
                     .foregroundStyle(LanternColor.inkMuted)
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
@@ -98,7 +99,7 @@ struct ArticleListView: View {
             Spacer(minLength: 8)
             if feed.unreadCount > 0 {
                 Text("\(feed.unreadCount) unread")
-                    .font(.caption.weight(.semibold))
+                    .font(LanternFont.label(12, relativeTo: .caption))
                     .foregroundStyle(LanternColor.inkMuted)
             }
         }

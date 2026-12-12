@@ -1,26 +1,169 @@
 import SwiftUI
+import UIKit
+
+/// sRGB channels. `red`, `green`, and `blue` are 0...1.
+struct LanternRGBA: Equatable {
+    var red: Double
+    var green: Double
+    var blue: Double
+    var alpha: Double
+
+    init(red: Double, green: Double, blue: Double, alpha: Double = 1) {
+        self.red = red
+        self.green = green
+        self.blue = blue
+        self.alpha = alpha
+    }
+
+    init(hex: UInt32, alpha: Double = 1) {
+        self.init(
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255,
+            alpha: alpha
+        )
+    }
+
+    var uiColor: UIColor {
+        UIColor(red: red, green: green, blue: blue, alpha: alpha)
+    }
+
+    var hex: UInt32 {
+        let r = UInt32(byte(red))
+        let g = UInt32(byte(green))
+        let b = UInt32(byte(blue))
+        return (r << 16) | (g << 8) | b
+    }
+
+    /// Mix in 8-bit sRGB. `amount` is how far the result moves toward `other` (0 stays here, 1 is `other`).
+    func mixed(with other: LanternRGBA, amount: Double) -> LanternRGBA {
+        LanternRGBA(
+            red: mix(byte(red), byte(other.red), amount),
+            green: mix(byte(green), byte(other.green), amount),
+            blue: mix(byte(blue), byte(other.blue), amount),
+            alpha: 1
+        )
+    }
+
+    private func byte(_ channel: Double) -> Double {
+        (channel * 255).rounded()
+    }
+
+    private func mix(_ base: Double, _ target: Double, _ amount: Double) -> Double {
+        (base * (1 - amount) + target * amount).rounded() / 255
+    }
+}
+
+/// Light swatches are the Editorial source. Dark swatches are derived here and are not from that source.
+struct LanternPalette: Equatable {
+    var page: LanternRGBA
+    var inkTitle: LanternRGBA
+    var inkBody: LanternRGBA
+    var inkMuted: LanternRGBA
+    var accent: LanternRGBA
+    var chipLabel: LanternRGBA
+    var fieldFill: LanternRGBA
+    var glassHighlight: LanternRGBA
+
+    /// Derived from primary text at 10% opacity. Not a separate source swatch.
+    var separator: LanternRGBA {
+        LanternRGBA(red: inkTitle.red, green: inkTitle.green, blue: inkTitle.blue, alpha: 0.10)
+    }
+
+    var unread: LanternRGBA { accent }
+    var primaryButton: LanternRGBA { accent }
+    var star: LanternRGBA { accent }
+    var archive: LanternRGBA { accent }
+
+    var opaqueSurface: LanternRGBA {
+        LanternRGBA(red: page.red, green: page.green, blue: page.blue, alpha: 1)
+    }
+
+    var legacyShadow: LanternRGBA {
+        LanternRGBA(red: inkTitle.red, green: inkTitle.green, blue: inkTitle.blue, alpha: 0.08)
+    }
+
+    /// Editorial source: page `#F7F3EC`, primary text `#1A1A1A`, secondary text `#8A8378`, accent `#B23A2E`.
+    static let light = LanternPalette(
+        page: LanternRGBA(hex: 0xF7F3EC),
+        inkTitle: LanternRGBA(hex: 0x1A1A1A),
+        inkBody: LanternRGBA(hex: 0x1A1A1A),
+        inkMuted: LanternRGBA(hex: 0x8A8378),
+        accent: LanternRGBA(hex: 0xB23A2E),
+        chipLabel: LanternRGBA(hex: 0xFFFFFF),
+        fieldFill: LanternRGBA(hex: 0xFFFFFF, alpha: 0.72),
+        glassHighlight: LanternRGBA(hex: 0xFFFFFF, alpha: 0.72)
+    )
+
+    /// Derived dark variant, not from the Editorial source.
+    /// Page `#1C1916` keeps the warm hue of `#F7F3EC` near 10% lightness.
+    /// Primary text reuses the light page color so the pair stays near 15.8:1.
+    /// Secondary text is `#8A8378` mixed 20% toward `#F7F3EC` (`#A0998F`) so it clears 4.5:1 on the dark page.
+    /// Accent is `#B23A2E` mixed 35% toward `#F7F3EC` (`#CA7B71`), a lighter brick at about 5.5:1 on the page.
+    /// Chip labels use the dark page color because white on that lighter brick falls under 4.5:1.
+    static let dark = LanternPalette(
+        page: LanternRGBA(hex: 0x1C1916),
+        inkTitle: light.page,
+        inkBody: light.page,
+        inkMuted: light.inkMuted.mixed(with: light.page, amount: 0.20),
+        accent: light.accent.mixed(with: light.page, amount: 0.35),
+        chipLabel: LanternRGBA(hex: 0x1C1916),
+        fieldFill: LanternRGBA(red: light.page.red, green: light.page.green, blue: light.page.blue, alpha: 0.08),
+        glassHighlight: LanternRGBA(red: light.page.red, green: light.page.green, blue: light.page.blue, alpha: 0.22)
+    )
+
+    static func forStyle(_ style: UIUserInterfaceStyle) -> LanternPalette {
+        style == .dark ? dark : light
+    }
+}
+
+enum LanternContrast {
+    static func ratio(_ foreground: LanternRGBA, _ background: LanternRGBA) -> Double {
+        let lighter = max(luminance(foreground), luminance(background))
+        let darker = min(luminance(foreground), luminance(background))
+        return (lighter + 0.05) / (darker + 0.05)
+    }
+
+    private static func luminance(_ color: LanternRGBA) -> Double {
+        func linear(_ channel: Double) -> Double {
+            channel <= 0.04045 ? channel / 12.92 : pow((channel + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear(color.red) + 0.7152 * linear(color.green) + 0.0722 * linear(color.blue)
+    }
+}
 
 enum LanternColor {
-    static let inkTitle = Color(red: 20 / 255, green: 20 / 255, blue: 19 / 255)
-    static let inkBody = Color(red: 46 / 255, green: 46 / 255, blue: 45 / 255)
-    static let inkMuted = Color(red: 92 / 255, green: 92 / 255, blue: 89 / 255)
-    static let unread = Color(red: 31 / 255, green: 95 / 255, blue: 208 / 255)
-    static let primaryButton = Color(red: 42 / 255, green: 95 / 255, blue: 214 / 255)
-    static let hairline = Color(red: 20 / 255, green: 20 / 255, blue: 19 / 255).opacity(0.08)
-    /// Editorial accent, dark enough for small caps on white and for white chip labels.
-    static let accent = Color(red: 158 / 255, green: 18 / 255, blue: 36 / 255)
-    /// Filled star and the star swipe. Matches `accent` until the palette pass.
-    static let star = Color(red: 158 / 255, green: 18 / 255, blue: 36 / 255)
-    /// Archive swipe. Matches title ink until the palette pass.
-    static let archive = Color(red: 20 / 255, green: 20 / 255, blue: 19 / 255)
-    static let opaqueSurface = Color.white.opacity(0.96)
-    static let legacyShadow = Color(red: 20 / 255, green: 18 / 255, blue: 14 / 255).opacity(0.08)
+    static let page = adaptive(\.page)
+    static let inkTitle = adaptive(\.inkTitle)
+    static let inkBody = adaptive(\.inkBody)
+    static let inkMuted = adaptive(\.inkMuted)
+    static let accent = adaptive(\.accent)
+    static let unread = adaptive(\.unread)
+    static let primaryButton = adaptive(\.primaryButton)
+    static let star = adaptive(\.star)
+    static let archive = adaptive(\.archive)
+    static let separator = adaptive(\.separator)
+    static let chipLabel = adaptive(\.chipLabel)
+    static let opaqueSurface = adaptive(\.opaqueSurface)
+    static let legacyShadow = adaptive(\.legacyShadow)
+    static let fieldFill = adaptive(\.fieldFill)
+    static let glassHighlight = adaptive(\.glassHighlight)
+
+    static func uiColor(_ keyPath: KeyPath<LanternPalette, LanternRGBA>) -> UIColor {
+        UIColor { traits in
+            LanternPalette.forStyle(traits.userInterfaceStyle)[keyPath: keyPath].uiColor
+        }
+    }
+
+    private static func adaptive(_ keyPath: KeyPath<LanternPalette, LanternRGBA>) -> Color {
+        Color(uiColor: uiColor(keyPath))
+    }
 }
 
 struct EditorialRule: View {
     var body: some View {
         Rectangle()
-            .fill(LanternColor.inkTitle.opacity(0.16))
+            .fill(LanternColor.separator)
             .frame(height: 0.5)
             .frame(maxWidth: .infinity)
             .accessibilityHidden(true)
@@ -35,8 +178,8 @@ struct LanternFilterChip: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(selected ? Color.white : LanternColor.inkTitle)
+                .font(LanternFont.label(15, relativeTo: .subheadline))
+                .foregroundStyle(selected ? LanternColor.chipLabel : LanternColor.inkTitle)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
                 .background {
@@ -94,19 +237,11 @@ struct LanternRoundToolbarButton: ViewModifier {
     }
 }
 
-/// Plain white in light mode. Dark mode uses the system background so the page stays readable.
+/// Editorial page color. Light is the source paper; dark is the derived warm near-black.
 struct LanternWash: View {
-    @Environment(\.colorScheme) private var colorScheme
-
     var body: some View {
-        Group {
-            if colorScheme == .dark {
-                Color(.systemBackground)
-            } else {
-                Color.white
-            }
-        }
-        .accessibilityHidden(true)
+        LanternColor.page
+            .accessibilityHidden(true)
     }
 }
 
@@ -160,7 +295,7 @@ private struct LanternGlassPlate: ViewModifier {
             shadowed(
                 content
                     .background(shape.fill(.ultraThinMaterial))
-                    .overlay(shape.strokeBorder(Color.white.opacity(0.72), lineWidth: 1))
+                    .overlay(shape.strokeBorder(LanternColor.glassHighlight, lineWidth: 1))
             )
         }
     }
@@ -192,7 +327,7 @@ private struct LanternFieldGlass: ViewModifier {
         if #available(iOS 26, *) {
             content.glassEffect(.regular, in: shape)
         } else {
-            content.background(Color.white.opacity(0.72), in: shape)
+            content.background(LanternColor.fieldFill, in: shape)
         }
     }
 }
@@ -221,13 +356,14 @@ private struct LanternProminentButton: ViewModifier {
 /// iOS 26 navigation bars and sheets draw Liquid Glass unless a custom bar background covers it.
 private struct LanternToolbarChrome: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         if reduceTransparency {
             content
-                .toolbarBackground(Color(white: 0.98), for: .navigationBar)
+                .toolbarBackground(LanternColor.page, for: .navigationBar)
                 .toolbarBackground(.visible, for: .navigationBar)
-                .toolbarColorScheme(.light, for: .navigationBar)
+                .toolbarColorScheme(colorScheme, for: .navigationBar)
         } else {
             chrome(content)
         }
@@ -236,12 +372,12 @@ private struct LanternToolbarChrome: ViewModifier {
     @ViewBuilder
     private func chrome(_ content: Content) -> some View {
         if #available(iOS 26, *) {
-            content.toolbarColorScheme(.light, for: .navigationBar)
+            content.toolbarColorScheme(colorScheme, for: .navigationBar)
         } else {
             content
                 .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
                 .toolbarBackground(.visible, for: .navigationBar)
-                .toolbarColorScheme(.light, for: .navigationBar)
+                .toolbarColorScheme(colorScheme, for: .navigationBar)
         }
     }
 }
@@ -273,7 +409,7 @@ private struct LanternSheetFill: ViewModifier {
 
     func body(content: Content) -> some View {
         if reduceTransparency {
-            content.background(Color(white: 0.98).ignoresSafeArea())
+            content.background(LanternColor.page.ignoresSafeArea())
         } else {
             cleared(content)
         }
@@ -295,7 +431,7 @@ struct LanternSheetPresentation: ViewModifier {
 
     func body(content: Content) -> some View {
         if reduceTransparency {
-            content.presentationBackground(Color(white: 0.98))
+            content.presentationBackground(LanternColor.page)
         } else {
             presented(content)
         }

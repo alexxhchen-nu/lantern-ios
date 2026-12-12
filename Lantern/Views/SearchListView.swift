@@ -17,13 +17,15 @@ struct SearchListView: View {
         List {
             if trimmedQuery.isEmpty {
                 Text("Search titles and excerpts.")
-                    .font(.system(size: 17, design: .serif))
+                    .font(LanternFont.body(17, relativeTo: .body))
+                    .multilineTextAlignment(.leading)
                     .foregroundStyle(LanternColor.inkMuted)
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             } else if results.isEmpty {
                 Text("No matching articles.")
-                    .font(.system(size: 17, design: .serif))
+                    .font(LanternFont.body(17, relativeTo: .body))
+                    .multilineTextAlignment(.leading)
                     .foregroundStyle(LanternColor.inkMuted)
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)

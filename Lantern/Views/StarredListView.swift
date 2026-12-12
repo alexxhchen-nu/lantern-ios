@@ -12,7 +12,8 @@ struct StarredListView: View {
         List {
             if starred.isEmpty {
                 Text("No starred articles.")
-                    .font(.system(size: 17, design: .serif))
+                    .font(LanternFont.body(17, relativeTo: .body))
+                    .multilineTextAlignment(.leading)
                     .foregroundStyle(LanternColor.inkMuted)
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)

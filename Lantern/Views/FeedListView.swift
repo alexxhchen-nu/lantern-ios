@@ -49,17 +49,23 @@ struct FeedListView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Your reading room is empty.")
-                        .font(.system(size: 28, weight: .medium, design: .serif))
+                        .font(LanternFont.displayMedium(28, relativeTo: .title))
                         .foregroundStyle(LanternColor.inkTitle)
+                        .multilineTextAlignment(.leading)
                     Text("Add a feed address to start reading.")
-                        .font(.body)
+                        .font(LanternFont.body(17, relativeTo: .body))
+                        .multilineTextAlignment(.leading)
                         .foregroundStyle(LanternColor.inkMuted)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(22)
                 .glassCard()
-                Button("Add a feed") {
+                Button {
                     showingAdd = true
+                } label: {
+                    Text("Add a feed")
+                        .font(LanternFont.label(17, relativeTo: .body))
+                        .frame(maxWidth: .infinity)
                 }
                 .lanternProminentButton()
                 .controlSize(.large)
@@ -81,7 +87,8 @@ struct FeedListView: View {
             scopeRow
             if visibleFeeds.isEmpty {
                 Text("You're caught up.")
-                    .font(.body)
+                    .font(LanternFont.body(17, relativeTo: .body))
+                    .multilineTextAlignment(.leading)
                     .foregroundStyle(LanternColor.inkMuted)
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
@@ -120,7 +127,7 @@ struct FeedListView: View {
             Spacer(minLength: 8)
             if unreadTotal > 0 {
                 Text("\(unreadTotal) unread")
-                    .font(.caption.weight(.semibold))
+                    .font(LanternFont.label(12, relativeTo: .caption))
                     .foregroundStyle(LanternColor.inkMuted)
             }
         }
@@ -143,7 +150,7 @@ private struct FeedRow: View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
                 Text(initial)
-                    .font(.system(size: 18, weight: .semibold, design: .serif))
+                    .font(LanternFont.displaySemibold(18, relativeTo: .title3))
                     .foregroundStyle(LanternColor.accent)
                     .frame(width: 44, height: 44)
                     .background(
@@ -153,12 +160,14 @@ private struct FeedRow: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(feed.title)
-                        .font(.body.weight(.semibold))
+                        .font(LanternFont.displaySemibold(17, relativeTo: .headline))
                         .foregroundStyle(LanternColor.inkTitle)
+                        .multilineTextAlignment(.leading)
                         .lineLimit(2)
                     if let host = URL(string: feed.url)?.host(percentEncoded: false) {
                         Text(host)
-                            .font(.subheadline)
+                            .font(LanternFont.body(15, relativeTo: .subheadline))
+                            .multilineTextAlignment(.leading)
                             .foregroundStyle(LanternColor.inkMuted)
                             .lineLimit(1)
                     }
@@ -166,7 +175,7 @@ private struct FeedRow: View {
                 Spacer(minLength: 8)
                 if feed.unreadCount > 0 {
                     Text("\(feed.unreadCount)")
-                        .font(.subheadline.weight(.semibold))
+                        .font(LanternFont.label(15, relativeTo: .subheadline))
                         .monospacedDigit()
                         .foregroundStyle(LanternColor.unread)
                 }
