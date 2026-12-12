@@ -17,7 +17,8 @@ struct RootView: View {
         .tint(LanternColor.primaryButton)
     }
 
-    /// iOS 26 draws this TabView as a floating Liquid Glass capsule and separates the search tab.
+    /// iOS 26 draws this TabView as a floating Liquid Glass capsule.
+    /// `role: .search` (iOS 18+) pins Search at the trailing edge, separate from the other tabs.
     @available(iOS 26, *)
     private var glassTabs: some View {
         TabView {
@@ -27,10 +28,9 @@ struct RootView: View {
             Tab("Starred", systemImage: "star") {
                 StarredRoot()
             }
-            Tab("Search", systemImage: "magnifyingglass") {
+            Tab("Search", systemImage: "magnifyingglass", role: .search) {
                 SearchRoot()
             }
-            .tabRole(.search)
         }
     }
 
