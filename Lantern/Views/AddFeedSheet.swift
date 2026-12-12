@@ -26,7 +26,8 @@ struct AddFeedSheet: View {
                 .textContentType(.URL)
                 .submitLabel(.go)
                 .padding(14)
-                .foregroundStyle(LanternColor.inkTitle)
+                .foregroundStyle(LanternColor.inkTitle, LanternColor.inkMuted)
+                .tint(LanternColor.inkMuted)
                 .lanternFieldGlass()
                 .accessibilityIdentifier("feed-url-field")
                 .onSubmit { Task { await add() } }
